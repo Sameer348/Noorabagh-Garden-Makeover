@@ -175,7 +175,7 @@ class Board {
 
   int get _vineCount => vine.where((f) => f).length;
 
-  /// Foam that was left alone for a turn spreads by one cell, up to a limit that keeps the board playable.
+  /// Bindweed left alone for a turn spreads by one cell, up to a limit that keeps the board playable.
   void _creep(List<Beat> beats) {
     if (_vineCount == 0 || _vineCount >= 18) return;
     final ways = [for (var i = 0; i < cells; i++) if (vine[i]) for (final n in beside(i)) if ((tiles[n]?.kind ?? -1) >= 0) (i, n)];
@@ -551,7 +551,7 @@ class Board {
       }
       if (_groups().isEmpty && hasMove()) return;
     }
-    // shortcut: a board too cramped for any match gets a mosaic star, so play always goes on.
+    // shortcut: a board too cramped for any match gets a mosaic globe, so play always goes on.
     tiles[at.first]!
       ..kind = -1
       ..power = Power.rainbow;

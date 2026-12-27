@@ -25,17 +25,17 @@ def glow(w, h, a='F9C64F', b='D9562F'):
     return Image.composite(Image.new('RGB', (w, h), rgb(b)), Image.new('RGB', (w, h), rgb(a)), lit)
 
 
-def bird(size, k):
-    """Moti centred on a clear square, [k] of it wide, standing on the bottom edge when he fills it."""
+def bird(size, k, top=None):
+    """Moti on a clear square, [k] of it wide. With [top] he starts there and may run off the edges."""
     out = Image.new('RGBA', (1200, 1200))
     m = moti.resize((int(1200 * k), int(1200 * k * moti.height / moti.width)), Image.LANCZOS)
-    out.alpha_composite(m, ((1200 - m.width) // 2, 1200 - m.height if k > .8 else (1200 - m.height) // 2))
+    out.paste(m, ((1200 - m.width) // 2, (1200 - m.height) // 2 if top is None else int(1200 * top)), m)
     return out.resize((size, size), Image.LANCZOS)
 
 
 def icon(size):
     im = glow(1200, 1200).convert('RGBA')
-    b = bird(1200, .98)
+    b = bird(1200, 1.4, .04)
     dark = Image.new('RGBA', (1200, 1200), (90, 24, 20, 255))
     dark.putalpha(b.getchannel('A').filter(ImageFilter.GaussianBlur(26)).point(lambda v: v // 2))
     im.alpha_composite(dark, (0, 0))
@@ -80,7 +80,7 @@ for d, k in (('mdpi', 1), ('hdpi', 1.5), ('xhdpi', 2), ('xxhdpi', 3), ('xxxhdpi'
     p = f'{res}/mipmap-{d}/ic_launcher'
     icon(int(48 * k)).save(p + '.png')
     glow(int(108 * k), int(108 * k)).save(p + '_background.png')
-    bird(int(108 * k), .6).save(p + '_foreground.png')
+    bird(int(108 * k), .96, .19).save(p + '_foreground.png')
 save(banner(1024, 500), 'store/feature_graphic_1024x500.png')
 save(banner(1200, 630), 'docs/img/share.png')
 for a in range(6):
