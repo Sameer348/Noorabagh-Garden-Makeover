@@ -137,12 +137,12 @@ def leafy(color, other=None):
     return mat(color, 'leaf', rough=.5, other=other, vary=.35, soft=.12)
 
 
-STONE, MARBLE, TERRA, DARKWOOD, WOOD, BRASS = 'D9C3A0', 'EFE8DC', 'C4683F', '6B3F26', 'A36B3C', 'D9A23A'
+STONE, MARBLE, TERRA, DARKWOOD, WOOD, BRASS = 'D9C3A0', 'EFE8DC', 'C4683F', '6B3F26', 'A36B3C', 'EDB044'
 def stone(c=STONE, s=5): return mat(c, rough=.8, bump=.3, scale=s, vary=.2)
 def marble(c=MARBLE): return mat(c, rough=.28, bump=.03, scale=2.2, vary=.1, coat=.3)
 def wood(c=WOOD, axis='x'): return mat(c, 'wood', rough=.55, bump=.25, scale=9, vary=.4, plane=axis)
 def glaze(c, other=None): return mat(c, rough=.22, bump=.05, scale=7, vary=.22, coat=1, other=other)
-def metal(c=BRASS, r=.28): return mat(c, rough=r, metal=1, bump=.06, scale=14, vary=.15)
+def metal(c=BRASS, r=.28): return mat(c, rough=r, metal=.8, bump=.03, scale=14, vary=.07)
 def cloth(c, other=None): return mat(c, rough=.95, bump=.2, scale=40, vary=.1, other=other)
 def glow(c='FFC46B', s=6): return mat(c, glow=s, bump=0)
 
@@ -294,11 +294,11 @@ def leaves(cx, cy, cz, rx, ry, rz, count, size, m, shell=.55, up=.3):
     return put(bm, m, False)
 
 
-def grass(area, count, h, m):
-    """Blades standing in the outline test area(x, y) -> bool within +-8 m."""
+def grass(area, count, h, m, x0=-8, x1=8, y0=-8, y1=8):
+    """Blades standing where area(x, y) is true."""
     bm = bmesh.new()
     for _ in range(count):
-        x, y = rnd.uniform(-8, 8), rnd.uniform(-8, 8)
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
         if not area(x, y):
             continue
         a, k = rnd.random() * pi, h * rnd.uniform(.5, 1.3)

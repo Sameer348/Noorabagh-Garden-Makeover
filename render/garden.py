@@ -3,10 +3,11 @@ PART=0 blender -b -P render/garden.py"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import people
 
 W, H = 1440, 2160
 A = int(os.environ['PART'])
-SPOTS = [(0, 0), (0, 5.4), (-3.5, 2.0), (3.5, 2.0), (-2.55, -2.3), (2.55, -2.3)]
+SPOTS = [(0, 0), (0, 5.4), (-3.5, 2.0), (3.5, 2.0), (-2.55, -2.3), (2.55, -2.3), (0, 0)]
 # sun direction, strength, colour, sky light, its strength, sky top, sky low, hills, grass, soil
 MOODS = [
     ((.5, .62, -.8), 4.2, 'FFE3BD', 'A9CDEB', .6, '5FA9DC', 'FBE6C6', 'A9A58C', '7E9A45', 'B08A5E'),
@@ -14,7 +15,7 @@ MOODS = [
     ((.35, .5, -1.1), 4.6, 'FFF6E6', 'A5D4F2', .7, '3E93D6', 'D3EEF6', '8C9C9A', '69964A', 'B7946A'),
     ((-.7, .5, -.6), 3.9, 'FFCB94', 'B7C4E6', .55, '7BA0D8', 'FFD0A6', 'B08C86', '86934A', 'A87E5A'),
     ((.62, .55, -.72), 4.3, 'FFE9C8', 'A6D6E8', .65, '58B0D8', 'F4F0D0', '7FA08C', '5E9A4A', 'A5825A'),
-    ((.45, .5, -.9), 1.25, 'A9BCFF', '4458A8', .55, '141E52', '5B5FA8', '2C356C', '3C6656', '6C6076'),
+    ((.45, .5, -.9), 2.5, 'C3D0FF', '7384CC', 1.15, '141E52', '5B5FA8', '2C356C', '3C6656', '6C6076'),
 ]
 SUN = MOODS[A][0]
 
@@ -50,7 +51,7 @@ def land(y, high, w, m, seed, rough=1.0):
 def cypress(x, y, h, c='2F5E33', full=1):
     cyl(x, y, 0, .09, .5, mat(DARKWOOD, bump=.3))
     for t in (.22, .42, .62, .82):
-        leaves(x, y, h * t + .1, h * .135 * full * (1.15 - t * .75), h * .135 * full * (1.15 - t * .75), h * .2, int(420 * full), .1, leafy(c, '1C4427'), .7, 1.4)
+        leaves(x, y, h * t + .1, h * .135 * full * (1.15 - t * .75), h * .135 * full * (1.15 - t * .75), h * .2, int(620 * full), .055 + h * .012, leafy(c, '1C4427'), .7, 1.4)
 
 
 def round_tree(x, y, h, r, c, d, n=2200, trunk=DARKWOOD, s=.13):
@@ -69,18 +70,37 @@ def backdrop():
     _, _, _, _, _, top, low, hill, green, soil = MOODS[A]
     night = A == 5
     sky(top, low)
-    for y, h, seed, t in ((170, 46, 1, .55), (110, 25, 2, .3), (62, 12, 3, .0)):
-        c = rgb(hill)
-        lo = rgb(low)
-        mix = tuple(c[i] * (1 - t) + lo[i] * t for i in range(3))
-        hx = ''.join('%02X' % int(255 * min(1, (v ** (1 / 2.2)))) for v in mix)
-        land(y, h, 330, mat(hx, rough=1, bump=.1, scale=.3, vary=.22), seed + A * 7, 1.5 if A in (2, 5) else 1)
-    # The wider estate, then the garden bed itself.
-    box(0, 30, -.5, 160, 90, .46, mat(green, rough=1, bump=.4, scale=1.1, vary=.35, other=soil), 0)
+    dark = ['5C7A34', '4E7A2C', '4A7A3C', '6A7A34', '447E3A', '2A4C48'][A]
+    box(0, 60, -.5, 260, 150, .46, mat(green, rough=1, bump=.4, scale=.5, vary=.3, other=dark), 0)
+    r = random.Random(A + 11)
+    # Fields, a stream and the village in the valley beyond the wall.
+    for i in range(16):
+        x, y = (i % 4 - 1.5) * 13 + r.uniform(-2, 2), 23 + (i // 4) * 9 + r.uniform(-1, 1)
+        c = r.choice(['C9B45A', '8FA84A', 'B0A050', '7E9A3E', 'D0BC6E'] if not night else ['4A5E7A', '3E5872', '46566E'])
+        with at(x, y, -.03, r.uniform(-.12, .12)):
+            box(0, 0, 0, r.uniform(9, 12.5), r.uniform(5, 7.5), .05, mat(c, 'brick', rough=1, bump=.5, size=(40, .55), vary=.3), 0)
+    tube([(x, 34 + 5 * sin(x * .11 + A) + .08 * x, -.02) for x in range(-50, 51, 4)], .9, water('5FB4C4', '2F86A0') if not night else water('5E76B8', '3C5090'))
+    for i in range(15):
+        x, y = r.uniform(-17, 17), r.uniform(25, 47)
+        w, h = r.uniform(1.7, 2.8), r.uniform(1.4, 2.4)
+        with at(x, y, 0, r.uniform(-.3, .3)):
+            m = mat(r.choice(['F0E2C4', 'E6C8A0', 'F4EEE2', 'DDAE88']), rough=.95, bump=0)
+            box(0, 0, 0, w, w * .8, h, m, .04)
+            if i % 3 == 0:
+                dome(0, 0, h, w * .33, mat(r.choice(['3E8FA8', 'C9764A', 'F0E8D8']), rough=.6))
+            else:
+                box(0, 0, h, w * 1.06, w * .86, .14, mat(r.choice(['C9764A', 'B8623C', 'D9C49A']), rough=.9))
+            for q in (-.28, .28):
+                box(q * w, -w * .4, h * .42, .3, .05, .5, glow('FFC25E', 4) if night else mat('3A4650', bump=0), 0)
+    for i in range(46):
+        x, y = r.uniform(-22, 22), r.uniform(18, 50)
+        k = r.uniform(.8, 1.7)
+        cyl(x, y, 0, .1 * k, k, mat(DARKWOOD), n=6)
+        leaves(x, y, k * 1.5, k * .85, k * .85, k * .8, 150, .3 * k, leafy(*[('5E8A3A', '3B6A2C'), ('6E9A34', '47762A'), ('4E8A52', '2E6238'), ('7E8F3E', '566E2C'), ('4F9150', '2D6A3E'), ('2F6154', '1C4142')][A]))
     inside = lambda x, y: x * x / 40 + (y - .5) ** 2 / 62 < 1
     edge = [(cos(a) * 6.5 * k, .4 + sin(a) * 8 * k) for i in range(120) for a in [2 * pi * i / 120] for k in [1 + .035 * noise.noise(Vector((cos(a) * 3, sin(a) * 3, A)))]]
-    slab(edge, -.3, .3, mat(soil, rough=1, bump=.5, scale=2.4, vary=.3), 0)
-    grass(lambda x, y: not inside(x, y), 26000, .2, leafy(green, '4E6A2A' if not night else '24463F'))
+    slab(edge, -.3, .3, mat(soil, rough=1, bump=.7, scale=5, vary=.24), 0)
+    grass(lambda x, y: not inside(x, y), 60000, .19, leafy(green, '4E6A2A' if not night else '24463F'), -9, 9, -13, 13)
     r = random.Random(A + 3)
     # An old boundary wall with piers; each garden has its own stone.
     wall = mat(['D8B98C', 'C98E68', 'CDBFA6', 'D9A58E', 'C6BE9C', '8A86B4'][A], 'brick', rough=.85, bump=.35, size=(.62, .24), plane='xz', vary=.2)
@@ -130,11 +150,21 @@ def paving(v):
     size = [(.7, .35), (.62, .62), (.9, .45)][v]
     m = mat(base, k, rough=.62, bump=.25, size=size, plane='diag' if v == 1 else 'xy', vary=.16, other=None)
     edge = stone(trim)
+    green, dark = [('7FA83E', '5A862E'), ('72A83A', '4C842C'), ('6CAE50', '468A3A'), ('8CA644', '64842E'), ('66AE4C', '3E8A38'), ('3F8070', '28605A')][A]
+    lawn = [(cos(a) * 6.1 * k, .4 + sin(a) * 7.6 * k) for i in range(120) for a in [2 * pi * i / 120] for k in [1 + .035 * noise.noise(Vector((cos(a) * 3, sin(a) * 3, A)))]]
+    slab(lawn, 0, .012, mat(green, rough=1, bump=.4, scale=1.6, vary=.25, other=dark), 0)
+    path = lambda x, y: (abs(x) < 1.44 and y > -7.4) or (abs(x) < 5.1 and abs(y - .3) < 1.18) or x * x + (y - .3) ** 2 < 4.9
+    grass(lambda x, y: (x / 6.1) ** 2 + ((y - .4) / 7.6) ** 2 < .97 and not path(x, y), 42000, .13, leafy(green, dark))
+    daisy = random.Random(A)
+    for _ in range(46):
+        x, y = daisy.uniform(-5, 5), daisy.uniform(-6, 6.6)
+        if (x / 6.1) ** 2 + ((y - .4) / 7.6) ** 2 < .85 and not path(x, y):
+            blossom(x, y, .13, .06, mat(daisy.choice(['FFFFFF', 'FFE38A', 'F9B8CC']), bump=0), mat('F5C542', bump=0), 6, .15)
     # A cross of walks meeting in a round court, with a mosaic star at its heart.
-    box(0, .8, 0, 2.5, 12.2, .05, m, 0)
+    box(0, -.3, 0, 2.5, 14.4, .05, m, 0)
     box(0, .3, 0, 9.6, 2.0, .048, m, 0)
     for s in (-1, 1):
-        box(s * 1.32, .8, 0, .16, 12.2, .1, edge, .02)
+        box(s * 1.32, -.3, 0, .16, 14.4, .1, edge, .02)
         for t in (-1, 1):
             box(s * 3.3, .3 + t * 1.07, 0, 3.4, .16, .1, edge, .02)
     disc(0, .3, .012, 2.18, edge, .06)
@@ -1141,7 +1171,7 @@ def setup():
     s = reset()
     d, power, c, amb, ak, *_ = MOODS[A]
     sun(d, power, c, .035, amb, ak)
-    camera((0, -19, 12.6), (0, .9, 1.35), W, H, angle=math.radians(52))
+    camera((0, -19, 12.6), (0, .7, 1.2), W, H, angle=math.radians(44))
     return s
 
 
@@ -1179,7 +1209,7 @@ if __name__ == '__main__':
         backdrop()
         shoot(f'out/{A}/back.png', False)
         wipe()
-    for n in range(6):
+    for n in range(7):
         for v in range(4):
             name = f'{n}{v}'
             if only and name not in only:
@@ -1188,6 +1218,14 @@ if __name__ == '__main__':
             with at(*SPOTS[n]):
                 if n == 0:
                     wild() if v == 3 else paving(v)
+                elif n == 6:
+                    # Moti at rest and with his fan up; Laleh with her map and waving.
+                    if v < 2:
+                        with at(.62, -1.15, .06, -.5 if v == 0 else -.12, .95):
+                            bird(fan=v == 1)
+                    else:
+                        with at(-.62, -1.35, .06, .22):
+                            people.laleh_whole(v == 3)
                 else:
                     ruin(n) if v == 3 else PIECES[A][n - 1](v)
             made = [o for o in bpy.data.objects if o.type == 'MESH']

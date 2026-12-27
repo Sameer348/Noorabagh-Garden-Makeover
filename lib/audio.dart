@@ -2,7 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/services.dart';
 import 'store.dart';
 
-const sounds = ['tap', 'swap', 'nope', 'pop0', 'pop1', 'pop2', 'pop3', 'pop4', 'roll', 'bang', 'swirl', 'crate', 'foam', 'mouse', 'cake', 'star', 'place', 'win', 'lose', 'meow', 'purr'];
+const sounds = ['tap', 'swap', 'nope', 'pop0', 'pop1', 'pop2', 'pop3', 'pop4', 'jet', 'bang', 'swirl', 'jar', 'vine', 'kite', 'koi', 'dig', 'flow', 'bloom', 'star', 'place', 'win', 'lose', 'call'];
 
 /// All sound and vibration. Best effort: a device without audio still plays.
 class Sound {

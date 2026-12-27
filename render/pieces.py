@@ -145,19 +145,19 @@ def vine():
     l = mat('5E9636', rough=.4, coat=.3, other='3A6B26')
     for i in range(13):
         a = i * 2.4
-        leaf(cos(a) * .55 * (i % 3 + .7) / 2, -.35, sin(a) * .6 * (i % 3 + .7) / 2 - .1, r.uniform(-3, 3), .46, l, .2, .44)
+        leaf(cos(a) * .42 * (i % 3 + .7) / 2, -.35, sin(a) * .42 * (i % 3 + .7) / 2, r.uniform(-3, 3), .46, l, .2, .44)
 
 
 def koi():
     """Seen from above, swimming down and to the left."""
     w = mat('FF6A10', rough=.2, coat=1, other='FFF6EC', scale=1.7, bump=.02, vary=.1)
     fin = mat('FFD9B0', rough=.3, coat=.5, soft=.3, other='FF9A4A', scale=3)
-    spine = [Vector((.16 * sin(t * 3.4 + .3) * 1.4, 0, -.92 + t * 1.45)) for i in range(15) for t in [i / 14]]
+    spine = [Vector((.13 * sin(t * 4.6), 0, -.92 + t * 1.45)) for i in range(15) for t in [i / 14]]
     bm = bmesh.new()
     rings = []
     for i, p in enumerate(spine):
         t = i / 14
-        k = .42 * (sin(pi * min(1, t * .86 + .13)) ** .7) * (1 - .28 * t)
+        k = .45 * (sin(pi * min(1, t * .8 + .15)) ** .75) * (1 - .45 * t)
         rings.append([bm.verts.new(p + Vector((cos(a) * k, sin(a) * k * .8, 0))) for j in range(16) for a in [2 * pi * j / 16]])
     for a, b in zip(rings, rings[1:]):
         for j in range(16):
@@ -174,9 +174,11 @@ def koi():
 
 
 def bulb():
+    STACK.append(Matrix.Translation((0, 0, -.05)) @ Matrix.Scale(1.45, 4))
     lathe([(.0, -.55), (.4, -.45), (.52, -.15), (.36, .2), (.12, .45), (.05, .62)], mat('E8C9A0', rough=.5, coat=.3, other='B5764A', scale=3), n=36, ribs=9, depth=.06, soft=True)
     for s in (-1, 1):
         leaf(0, 0, .4, s * .5, .55, mat('8CC152', rough=.4, coat=.4), .2, .28)
+    STACK.pop()
 
 
 def lotus():
@@ -195,15 +197,15 @@ def spring():
 
 def token():
     with at(tilt=pi / 2):
-        slab(star(8, 1, .66, pi / 8), -.14, .28, mat('FFC21E', rough=.18, metal=.55, coat=1, bump=0, other='FF9D0A', scale=1.5), .09)
-        slab(star(8, .6, .4, pi / 8), .1, .1, mat('FFE98A', rough=.2, metal=.3, coat=1, bump=0), .04)
+        slab(star(8, 1, .66, pi / 8), -.14, .28, mat('FFB81A', rough=.2, metal=.2, coat=1, bump=0, other='FF9608', scale=1.2), .09)
+        slab(star(8, .6, .4, pi / 8), .1, .1, mat('FFE27A', rough=.2, coat=1, bump=0, other='FFF2B0', scale=1.2), .04)
 
 
 def coin():
     with at(tilt=pi / 2):
-        g = metal('F0B73E', .22)
+        g = mat('FFC23A', rough=.25, metal=.3, coat=1, bump=0, other='F5A31C', scale=1.4)
         lathe([(.9, -.12), (.96, -.08), (.96, .08), (.9, .12), (.78, .12), (.76, .05), (0, .05)], g, n=64)
-        slab(star(8, .5, .3), .04, .08, g, .03)
+        slab(star(8, .5, .3), .04, .08, mat('FFE08A', rough=.25, coat=1, bump=0, vary=.05), .03)
 
 
 ALL = {'t0': pomegranate, 't1': lemon, 't2': fig, 't3': mint, 't4': tile, 't5': jasmine, 'jet': jet, 'lantern': lantern, 'mosaic': mosaic, 'kite': kite,

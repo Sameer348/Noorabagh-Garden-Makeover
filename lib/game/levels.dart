@@ -63,20 +63,21 @@ Board openLevel(int n, {int? seed}) {
   final bulbs = <int>{};
   if (has('w')) {
     // The nearest open cell stands in for one that this outline walls off.
-    int open(int at) => ([for (var i = 0; i < cells; i++) if (!hole[i] && !bulbs.contains(i) && i != spring) i]..sort((a, b) => _far(a, at) - _far(b, at))).first;
+    int open(int at) => ([for (var i = 0; i < cells; i++) if (!hole[i] && !bulbs.contains(i)) i]..sort((a, b) => _far(a, at) - _far(b, at))).first;
     final (from, to) = _wells[(n * 3 + area) % _wells.length];
     spring = open(from);
+    hole[spring] = true; // a fixture: no tile stands on it
     for (final b in to.take(n < 7 ? 2 : 4)) {
       bulbs.add(open(b));
     }
   }
   if (has('j') || has('J')) {
-    for (final i in spot(n + area).where((i) => i != spring && !bulbs.contains(i))) {
+    for (final i in spot(n + area).where((i) => !bulbs.contains(i))) {
       box[i] = has('J') && (i % cols == 0 || i % cols == 7 || i % 3 == 0) ? 2 : 1;
     }
   }
   if (has('v')) {
-    for (final i in spot(n * 3 + 2).where((i) => box[i] == 0 && i != spring && !bulbs.contains(i)).take(has('j') || has('J') ? 4 : 8)) {
+    for (final i in spot(n * 3 + 2).where((i) => box[i] == 0 && !bulbs.contains(i)).take(has('j') || has('J') ? 4 : 8)) {
       box[i] = 1;
       vine[i] = true;
     }
