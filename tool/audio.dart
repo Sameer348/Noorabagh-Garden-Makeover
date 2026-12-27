@@ -65,14 +65,23 @@ class Tune {
     });
   }
 
-  /// A vibraphone: a soft bar with a slow shimmer.
-  void vibes(double beat, num note, double v) => _add(beat, 1.9, (t, i) {
+  /// A santoor: two strings a hair apart, struck by a light hammer.
+  void santoor(double beat, num note, double v) => _add(beat, 1.7, (t, i) {
     final f = hz(note);
-    return (sin(2 * pi * f * t) + .22 * sin(8 * pi * f * t) * exp(-9 * t)) * exp(-2.1 * t) * (1 + .22 * sin(2 * pi * 5 * t)) * min(1, t * 400) * min(1, (1.9 - t) * 6) * v;
+    double string(double f) => sin(2 * pi * f * t) + .5 * sin(4.01 * pi * f * t) * exp(-3 * t) + .3 * sin(6.03 * pi * f * t) * exp(-7 * t);
+    return (string(f) + string(f * 1.003)) * .5 * exp(-3.2 * t) * min(1, t * 600) * min(1, (1.7 - t) * 6) * v;
   });
 
-  /// Brushes on a snare.
-  void brush(double beat, double sec, double v) => _add(beat, sec, (t, i) => (rng.nextDouble() * 2 - 1) * sin(pi * t / sec) * v);
+  /// A reed flute: breath, a slow start and a late vibrato.
+  void ney(double beat, num note, double beats, double v) {
+    final len = beats * 60 / bpm;
+    var lp = 0.0;
+    _add(beat, len + .12, (t, i) {
+      final f = hz(note), wob = .012 * min(1, t / .5) * sin(2 * pi * 5.2 * t) / (2 * pi * 5.2) * 2 * pi * f, ph = 2 * pi * f * t + wob;
+      lp += ((rng.nextDouble() * 2 - 1) - lp) * .3;
+      return (sin(ph) + .28 * sin(2 * ph) + .1 * sin(3 * ph) + lp * .22) * min(1, t / .07) * min(1, (len + .12 - t) / .12) * v;
+    });
+  }
 
   void pad(double beat, num note, double beats, double v) {
     final len = beats * 60 / bpm, f = hz(note);
@@ -87,68 +96,103 @@ class Tune {
   void shake(double beat, double v) => _add(beat, .07, (t, i) => (rng.nextDouble() * 2 - 1) * exp(-60 * t) * v);
 }
 
-/// Cafe jazz: [chords] by bar as (root, third, fifth, seventh), a walking bass and a melody made of chord notes.
-Tune compose(double bpm, List<List<int>> chords, int seed, {required bool swing}) {
-  final t = Tune(bpm, 16), r = Random(seed), off = swing ? .66 : .5;
-  final phrase = [for (var b = 0; b < 4; b++) [for (var e = 0; e < 8; e++) r.nextDouble() < (e == 0 ? .8 : e.isEven ? .55 : .4) ? r.nextInt(5) : -1]];
+/// Notes as "step:beats", steps counted along [scale] from [root]; "-" rests.
+void sing(String line, List<int> scale, int root, double at, void Function(double beat, int note, double beats) play) {
+  for (final w in line.split(' ')) {
+    final p = w.split(':'), beats = double.parse(p[1]);
+    if (p[0] != '-') {
+      final d = int.parse(p[0]), oct = (d / 7).floor();
+      play(at, root + oct * 12 + scale[d - oct * 7], beats);
+    }
+    at += beats;
+  }
+}
+
+/// The garden: slow, in a Hijaz scale, a ney answering a santoor over a drone.
+Tune garden() {
+  const hijaz = [0, 1, 4, 5, 7, 8, 10], ground = [0, 0, 3, 0, 0, 6, 1, 0];
+  final t = Tune(76, 16);
+  const ask = ['0:1.5 1:.5 2:2', '3:1 2:1 1:1 0:1', '3:1.5 4:.5 5:1 4:1', '4:3 -:1', '4:1 5:.5 6:.5 7:2', '6:1 5:1 4:2', '3:.5 2:.5 1:1 2:1 1:1', '0:3 -:1'];
   for (var bar = 0; bar < 16; bar++) {
-    final ch = chords[bar % chords.length], next = chords[(bar + 1) % chords.length], at = bar * 4.0;
-    for (final n in ch) {
-      t.pad(at, n + (n < 60 ? 12 : 0), 4, .03);
-    }
-    // Guitar: off-beat stabs when swinging, a rolling bossa pattern when not.
-    for (final e in swing ? const [1.0, 2.66, 3.0] : const [0.0, 1.5, 2.5, 3.0]) {
-      for (final (i, n) in ch.skip(1).indexed) {
-        t.pluck(at + e + i * .02, n, .17);
-      }
-    }
-    if (swing) {
-      final walk = [ch[0], ch[1], ch[2], next[0] + (next[0] > ch[0] ? -1 : 1)];
-      for (var b = 0; b < 4; b++) {
-        t.bass(at + b, walk[b] - 24, .42);
-      }
-    } else {
-      for (final (e, n) in [(0.0, ch[0]), (1.5, ch[2]), (2.0, ch[2]), (3.5, ch[0])]) {
-        t.bass(at + e, n - 24, .4);
-      }
-    }
-    for (var b = 0; b < 4; b++) {
-      t.brush(at + b, .22, b.isOdd ? .05 : .022);
-      t.shake(at + b + off, .035);
-    }
-    // The tune rests in the last bar of each phrase, and the third phrase sits higher.
-    final notes = [...ch, ch[0] + 12];
+    final at = bar * 4.0, g = ground[bar % 8], root = 50 + hijaz[g];
+    t.pad(at, 50, 4, .035);
+    t.pad(at, 57, 4, .025);
+    t.pluck(at, root - 12, .5);
+    t.pluck(at + 2.5, root - 12, .3);
     for (var e = 0; e < 8; e++) {
-      final d = phrase[bar % 4][e];
-      if (d < 0 || (bar % 4 == 3 && e > 3) || (bar < 4 && e.isOdd)) continue;
-      t.vibes(at + e ~/ 2 + (e.isOdd ? off : 0), notes[(d + (bar ~/ 4 == 3 && e > 4 ? 1 : 0)) % 5] + 12 + (bar ~/ 4 == 2 ? 12 : 0), e.isEven ? .24 : .17);
+      final d = g + const [0, 2, 4, 7, 4, 2, 4, 2][e];
+      t.santoor(at + e * .5, 62 + hijaz[d % 7] + d ~/ 7 * 12, e == 0 ? .13 : .075);
+    }
+    if (bar < 8) {
+      sing(ask[bar], hijaz, 62, at, (b, n, d) => t.santoor(b, n + 12, .24));
+    } else {
+      sing(ask[bar - 8], hijaz, 62, at, (b, n, d) => t.ney(b, n, d, .2));
+    }
+    for (final (b, f, v) in const [(0.0, 82.0, .4), (1.5, 170.0, .14), (2.0, 170.0, .2), (3.0, 82.0, .28), (3.5, 170.0, .14)]) {
+      t.drum(at + b, f, v);
     }
   }
   return t;
 }
 
-/// A cat's call: a buzzy voice whose pitch and brightness rise and fall.
-List<double> meow() {
-  const sec = .52;
+/// The puzzle: a brighter scale and an eight-beat hand drum.
+Tune puzzle() {
+  const bright = [0, 2, 4, 5, 7, 9, 10], ground = [0, 0, 6, 3, 0, 4, 3, 0];
+  const tune = ['4:.5 4:.5 5:.5 4:.5 2:1 0:1', '2:.5 3:.5 4:1 2:2', '6:.5 6:.5 5:.5 4:.5 3:1 1:1', '3:.5 4:.5 5:1 3:2', '7:1 6:.5 5:.5 4:1 2:1', '4:.5 5:.5 6:.5 5:.5 4:2', '3:.5 5:.5 4:.5 3:.5 2:1 1:1', '0:2 -:2'];
+  final t = Tune(104, 24);
+  for (var bar = 0; bar < 24; bar++) {
+    final at = bar * 4.0, part = bar ~/ 8, g = ground[bar % 8];
+    t.pad(at, 55, 4, .025);
+    t.pad(at, 62, 4, .018);
+    for (final b in const [0.0, 1.5, 3.0]) {
+      t.bass(at + b, 43 + bright[g], .34);
+    }
+    for (var e = 0; e < 8; e++) {
+      final d = g + const [0, 4, 2, 4, 0, 4, 2, 4][e];
+      t.pluck(at + e * .5, 55 + bright[d % 7] + d ~/ 7 * 12, e.isEven ? .2 : .12);
+    }
+    // Santoor, then an airy middle for the flute, then both.
+    if (part != 1) sing(tune[bar % 8], bright, 67, at, (b, n, d) => t.santoor(b, n, .26));
+    if (part == 1) sing(tune[(bar + 4) % 8], bright, 67, at, (b, n, d) => t.ney(b, n, d, .15));
+    if (part == 2) sing(tune[bar % 8], bright, 55, at, (b, n, d) => t.ney(b, n, d, .1));
+    for (final (b, f, v) in const [(0.0, 78.0, .5), (.5, 210.0, .16), (1.0, 210.0, .24), (1.5, 78.0, .3), (2.5, 78.0, .36), (3.0, 210.0, .24), (3.5, 210.0, .14)]) {
+      t.drum(at + b, f, v);
+    }
+    for (var e = 0; e < 8; e++) {
+      t.shake(at + e * .5, e.isOdd ? .05 : .025);
+    }
+  }
+  return t;
+}
+
+/// Moti's call: a peacock's rising two-note cry, softened so it is never harsh.
+List<double> call() {
+  const sec = .75;
   final n = (sec * rate).round();
   var ph = 0.0;
   return List.generate(n, (i) {
-    final k = i / n, f = 520 + 330 * sin(pi * pow(k, .7)) - 120 * k;
+    final k = i / n, f = k < .35 ? 560 + 500 * k : 980 - 420 * (k - .35);
     ph += 2 * pi * f / rate;
-    final open = sin(pi * pow(k, .8));
-    return (sin(ph) + .75 * open * sin(2 * ph) + .55 * open * open * sin(3 * ph) + .2 * open * sin(4 * ph)) * sin(pi * pow(k, .6)) * (1 + .1 * sin(2 * pi * 27 * i / rate));
+    return (sin(ph) + .5 * sin(2 * ph) + .25 * sin(3 * ph)) * pow(sin(pi * pow(k, .7)), 1.5) * (1 + .12 * sin(2 * pi * 31 * i / rate));
   });
 }
 
-List<double> purr() {
-  const sec = 1.3;
-  final n = (sec * rate).round();
-  var lp = 0.0;
-  return List.generate(n, (i) {
-    final t = i / rate;
-    lp += ((rng.nextDouble() * 2 - 1) - lp) * .06;
-    return lp * pow(.5 + .5 * sin(2 * pi * 24 * t), 3) * sin(pi * i / n);
-  });
+/// Water: many small rising drops over soft noise.
+List<double> water(double sec, int drops) {
+  final n = (sec * rate).round(), out = List.filled(n, 0.0);
+  var lp = 0.0, slow = 0.0;
+  for (var i = 0; i < n; i++) {
+    lp += ((rng.nextDouble() * 2 - 1) - lp) * .12;
+    slow += (lp - slow) * .02;
+    out[i] = (lp - slow) * 1.1 * sin(pi * i / n);
+  }
+  for (var d = 0; d < drops; d++) {
+    final f = 420 + rng.nextDouble() * 700, p = tone(.07, f, f * 1.7, bright: .05, decay: 5), at = (rng.nextDouble() * (n - p.length)).round();
+    for (var k = 0; k < p.length; k++) {
+      out[at + k] += p[k] * .3;
+    }
+  }
+  return out;
 }
 
 void main() {
@@ -158,26 +202,26 @@ void main() {
     'tap': tone(.06, 900, 760, bright: .15, decay: 7),
     'swap': tone(.12, 420, 300, noise: .3, bright: .2, decay: 5),
     'nope': join([tone(.09, 230, 210, bright: .5), tone(.13, 190, 160, bright: .5)], .09),
-    // Chains climb a major seventh chord.
-    for (final (i, n) in const [70, 74, 77, 81, 84].indexed) 'pop$i': join([tone(.2, hz(n) * .8, hz(n), bright: .25, decay: 7), bell(n + 12, .2)], .03),
-    'roll': tone(.4, 220, 520, noise: .7, bright: .3, decay: 2.4),
-    'bang': join([tone(.24, 900, 1500, noise: .8, decay: 2), tone(.45, 150, 46, noise: .5, bright: .5, decay: 5)], .06),
-    'swirl': join([for (final n in [70, 74, 77, 81, 82, 86, 89]) bell(n)], .045),
-    'crate': join([tone(.08, 300, 180, noise: .6, decay: 6), tone(.14, 200, 110, noise: .75, bright: .4, decay: 7)], .035),
-    'foam': join([for (final f in [500.0, 760.0, 1050.0]) tone(.07, f, f * 1.5, bright: .1, decay: 5)], .04),
-    'mouse': join([for (var i = 0; i < 6; i++) tone(.035, 1700 + i * 120, 1500, noise: .4, decay: 6)], .042),
-    'cake': join([bell(82), bell(86), bell(89, .6)], .07),
+    // Chains climb the scale of the puzzle tune.
+    for (final (i, n) in const [67, 71, 74, 77, 79].indexed) 'pop$i': join([tone(.16, hz(n) * .75, hz(n), noise: .15, bright: .25, decay: 7), bell(n + 12, .22)], .03),
+    'jet': tone(.42, 300, 1500, noise: .75, bright: .15, decay: 2.6),
+    'bang': join([tone(.16, 700, 1100, noise: .8, decay: 2), tone(.5, 140, 48, noise: .45, bright: .5, decay: 5)], .05),
+    'swirl': join([for (final n in [67, 71, 74, 77, 79, 83, 86, 91]) bell(n)], .045),
+    'jar': join([tone(.05, 1500, 900, noise: .5, decay: 5), for (final f in [1900.0, 1300.0, 2300.0]) tone(.09, f, f * .8, noise: .35, bright: .5, decay: 7)], .03),
+    'vine': join([for (final f in [500.0, 380.0, 300.0]) tone(.07, f, f * .6, noise: .85, decay: 6)], .045),
+    'kite': tone(.5, 420, 980, noise: .8, bright: .1, decay: 1.6),
+    'koi': join([tone(.1, 380, 900, bright: .05, decay: 4), water(.4, 9)], .06),
+    'dig': join([tone(.09, 170, 90, noise: .7, decay: 6), tone(.08, 240, 130, noise: .85, decay: 7)], .05),
+    'flow': water(.6, 14),
+    'bloom': join([bell(79), bell(83), bell(86), bell(91, .7)], .06),
     'star': join([bell(86), bell(91, .6)], .08),
-    'place': join([tone(.18, 180, 90, noise: .4, decay: 7), bell(77), bell(82), bell(86, .7)], .09),
-    'win': join([for (final n in [65, 70, 74, 77, 82, 86]) tone(.9, hz(n), hz(n), bright: .35, decay: 4)], .11),
-    'lose': join([for (final n in [69, 66, 62]) tone(.5, hz(n), hz(n), bright: .2, decay: 4)], .18),
-    'meow': meow(),
-    'purr': purr(),
+    'place': join([tone(.18, 180, 90, noise: .4, decay: 7), bell(74), bell(79), bell(83, .7)], .09),
+    'win': join([for (final n in [62, 67, 71, 74, 79, 83]) tone(.9, hz(n), hz(n), bright: .35, decay: 4)], .11),
+    'lose': join([for (final n in [67, 63, 62]) tone(.5, hz(n), hz(n), bright: .2, decay: 4)], .18),
+    'call': call(),
   };
   Directory(o).createSync(recursive: true);
-  sfx.forEach((k, v) => save('$o/$k.wav', v, peak: k == 'tap' ? .45 : k == 'meow' ? .55 : .72));
-  // B flat major: a bossa for the cafe and a swing for the puzzles.
-  const bb = [58, 62, 65, 69], gm = [55, 58, 62, 65], cm = [60, 63, 67, 70], f7 = [53, 57, 63, 67], eb = [63, 67, 70, 74], dm = [62, 65, 69, 72];
-  save('$o/home.wav', compose(92, const [bb, gm, cm, f7, dm, gm, eb, f7], 12, swing: false).buf);
-  save('$o/puzzle.wav', compose(116, const [bb, bb, eb, eb, cm, f7, dm, gm], 31, swing: true).buf);
+  sfx.forEach((k, v) => save('$o/$k.wav', v, peak: switch (k) { 'tap' => .45, 'call' => .5, 'flow' => .5, _ => .72 }));
+  save('$o/home.wav', garden().buf);
+  save('$o/puzzle.wav', puzzle().buf);
 }

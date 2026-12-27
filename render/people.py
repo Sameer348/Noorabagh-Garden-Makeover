@@ -50,16 +50,20 @@ def laleh(happy):
     head(s, happy, 'E07A62')
     for x in (-.31, .31):
         eye(x, .05, '5A3A22', happy)
-        brow(x, .36 if happy else .32, '2B1A17', .02)
+        brow(x, .37 if happy else .33, '2B1A17', -.035)
     mouth(happy, -.42, 'B8404A')
     # Dark hair parted in the middle and gathered in one long plait.
     h = mat('2E1B1C', rough=.42, bump=.35, scale=22, coat=.3, other='4A2A26')
+    h2 = mat('4A2B26', rough=.4, bump=.35, scale=22, coat=.3, other='5E3A30')
     ball(0, .2, .16, .93, h, 1.02, .98, 1.0, 40)
+    # The scarf sits loosely on the back of her hair.
+    ball(0, .42, .2, 1.06, cloth('1F8F7E', '27A590'), 1.04, .95, 1.02, 40)
+    tube([(1.09 * cos(a), .1 - .14 * sin(a), .2 + 1.05 * sin(a)) for i in range(25) for a in [-.35 + (pi + .7) * i / 24]], .07, cloth('F2C85A'), n=12)
     for x in (-1, 1):
-        for i in range(9):
-            a = i / 8
+        for i in range(6):
+            a = i / 5
             b = [Vector((x * .02, -.66 + a * .5, .74 + a * .27)), Vector((x * (.6 + a * .1), -.78 + a * .6, .8 + a * .12)), Vector((x * (.98 + a * .02), -.42 + a * .55, .24 + a * .06)), Vector((x * .86, -.02 + a * .3, -.4))]
-            tube([((1 - t) ** 3) * b[0] + 3 * t * (1 - t) ** 2 * b[1] + 3 * t * t * (1 - t) * b[2] + t ** 3 * b[3] for j in range(15) for t in [j / 14]], .1, h, .06, 14)
+            tube([((1 - t) ** 3) * b[0] + 3 * t * (1 - t) ** 2 * b[1] + 3 * t * t * (1 - t) * b[2] + t ** 3 * b[3] for j in range(15) for t in [j / 14]], .135, [h, h2][i % 2], .07, 14)
     for i in range(9):
         t = i / 8
         ball(.72 + .12 * sin(t * 2), -.18 - .22 * sin(t * 2.6), -.42 - t * 1.15, .19 - .06 * t, h, 1, .9, .85, 14)
@@ -130,7 +134,12 @@ def karim(happy):
         with at(cos(a) * .925, .1 + sin(a) * .925, .5, a + pi / 2, tilt=pi / 2 - .06):
             slab(star(8, .1, .062), 0, .03, mat(['F2C85A', 'E9E2D2'][i % 2], rough=.7), .005)
     lathe([(.5, -1.15), (.9, -1.32), (1.3, -1.6), (1.42, -2.1), (1.44, -2.8)], cloth('F1E8D6'), n=40, soft=True)
-    lathe([(.95, -1.345), (1.35, -1.6), (1.47, -2.1), (1.49, -2.8)], cloth('8C3B34', '7A3029'), 0, .07, 0, 40, soft=True)
+    red = cloth('8C3B34', '7A3029')
+    for x in (-1, 1):
+        # Two open fronts, edged in gold.
+        lapel = [(x * .52, -.72, -1.2), (x * .5, -1.1, -1.5), (x * .46, -1.42, -2.0), (x * .44, -1.5, -2.8)]
+        ball(x * 1.0, .0, -2.25, 1.0, red, .62, 1.5, 1.0, 32)
+        tube(lapel, .07, cloth('F2C85A'), n=12)
     with at(.78, -1.32, -1.72, roll=.45):
         g = metal()
         ring(0, 0, .3, .16, .045, g, pi / 2)
