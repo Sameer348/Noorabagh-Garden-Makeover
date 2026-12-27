@@ -1,0 +1,29 @@
+Terms of Use
+
+App: Noorabagh: Garden Makeover
+Package name: com.noorabagh.gardenmakeover.match3game
+Effective date: 27 December 2026
+
+Using the game
+You may install and play Noorabagh: Garden Makeover for personal, non-commercial fun on devices you own or control.
+
+Ownership
+The game, its characters, places, art, music, levels and story are original work and stay the property of their maker. Please do not copy, resell or present them as your own.
+
+Free to play
+The whole game is free. It sells nothing and shows no ads. Stars and coins are only part of the game: they cannot be bought, sold or exchanged for anything outside it.
+
+Comfort
+Big matches flash and shake the board a little. Calm effects in Settings turns the shaking off. Stop playing if you feel unwell.
+
+No warranty
+The game is provided as it is. We work to keep it running well but cannot promise it will always be free of faults, as far as the law allows.
+
+Saved progress
+Progress lives only on your device. We cannot restore it if the game is deleted or the device is lost.
+
+Changes
+These terms may be updated with a new version of the game. The date above shows the current version.
+
+Contact
+https://github.com/Sameer348/Noorabagh-Garden-Makeover/issues

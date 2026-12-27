@@ -50,7 +50,7 @@ def laleh(happy):
     head(s, happy, 'E07A62')
     for x in (-.31, .31):
         eye(x, .05, '5A3A22', happy)
-        brow(x, .37 if happy else .33, '2B1A17', -.035)
+        brow(x, .37 if happy else .33, '2B1A17', -.014)
     mouth(happy, -.42, 'B8404A')
     # Dark hair parted in the middle and gathered in one long plait.
     h = mat('2E1B1C', rough=.42, bump=.35, scale=22, coat=.3, other='4A2A26')

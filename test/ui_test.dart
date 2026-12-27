@@ -101,7 +101,8 @@ void main() {
     const size = Size(390, 844);
     final s = await open(t, saved: save(styles: '000'), size: size);
     // The gate, where nothing stands in front of it.
-    final (x, y, w, h) = spots[0]['10']!, o = toCanvas(Offset.zero, size), k = toCanvas(const Offset(1, 1), size) - o;
+    final (x, y, w, h) = spots[0]['10']!;
+    final o = toCanvas(Offset.zero, size), k = toCanvas(const Offset(1, 1), size) - o;
     final at = Offset((x + w * .5 - o.dx) / k.dx, (y + h * .35 - o.dy) / k.dy);
     await t.tapAt(at);
     await frames(t, 14);
@@ -116,7 +117,8 @@ void main() {
     await tap(t, 'Play', 20);
     final p = playing(t);
     for (var turns = 0; find.text(back).evaluate().isEmpty && turns < 40; turns++) {
-      final before = p.moves, (a, b) = botMove(p.board);
+      final before = p.moves;
+      final (a, b) = botMove(p.board);
       await move(t, a, b);
       await rest(t, p);
       expect(p.moves, before - 1);

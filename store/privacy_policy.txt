@@ -1,0 +1,32 @@
+Privacy Policy
+
+App: Noorabagh: Garden Makeover
+Package name: com.noorabagh.gardenmakeover.match3game
+Effective date: 27 December 2026
+
+In short
+Noorabagh: Garden Makeover does not collect, send, share or sell any information about you. It works fully offline.
+
+What is saved
+Your settings, stars, coins, finished levels and the garden pieces you choose are saved on your own device so the game can remember them. We cannot see them.
+
+Device backups
+If you have turned on backups with Apple or Google, saved progress may be part of your own backup. They handle it under your account; we have no access to it.
+
+What the game does not have
+No ads, no in-app purchases, no accounts, no analytics, no tracking and no advertising tools. It has no internet permission on Android. It never asks for your location, contacts, camera, microphone, photos or files.
+
+Children
+The game collects no information from anyone, and so none from children.
+
+App stores
+Apple and Google may collect information when you download the game, under their own privacy policies.
+
+Data retention and deletion
+Your progress stays on your device until you remove it. Reset progress in Settings clears it, and deleting the game removes everything.
+
+Changes
+If this policy changes, the new version will be published with a new date.
+
+Contact
+For questions about privacy, write to us at https://github.com/Sameer348/Noorabagh-Garden-Makeover/issues
