@@ -9,6 +9,7 @@ import 'package:noorabagh/audio.dart';
 import 'package:noorabagh/game/board.dart';
 import 'package:noorabagh/game/levels.dart';
 import 'package:noorabagh/main.dart';
+import 'package:noorabagh/sprites.dart';
 import 'package:noorabagh/store.dart';
 import 'package:noorabagh/ui/home.dart';
 import 'package:noorabagh/ui/play.dart';
@@ -83,6 +84,7 @@ Future<void> main() async {
     say('AUTOPLAY ERROR $e\n$s');
     return true;
   };
+  await loadSprites();
   sound.init().ignore();
   WidgetsBinding.instance.addTimingsCallback(_times.addAll);
   runApp(Noorabagh(store: store, sound: sound));
@@ -93,6 +95,7 @@ Future<void> main() async {
     await tap(RegExp(r'^Level \d'));
     await play();
     await tap('Back to the garden');
+    if (n > 0) continue; // the second star does not pay for a job yet
     await tap('To do');
     await tap(RegExp(', costs 1 stars'));
     await tap(RegExp('^Do it for'));

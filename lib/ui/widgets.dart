@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart' hide Page;
+import 'package:flutter/services.dart';
 import '../audio.dart';
 import '../garden.dart';
 import '../store.dart';
@@ -159,7 +160,7 @@ class Page extends StatelessWidget {
   final String title;
   final Widget child;
   @override
-  Widget build(BuildContext context) => Scaffold(body: SafeArea(bottom: false, minimum: const EdgeInsets.symmetric(horizontal: 16), child: Center(child: ConstrainedBox(
+  Widget build(BuildContext context) => AnnotatedRegion(value: SystemUiOverlayStyle.dark, child: Scaffold(body: SafeArea(bottom: false, minimum: const EdgeInsets.symmetric(horizontal: 16), child: Center(child: ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 640), child: Column(children: [
       Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Row(children: [
         RoundIcon(Icons.arrow_back_rounded, 'Back', onTap: () => Navigator.of(context).maybePop()),
@@ -167,7 +168,7 @@ class Page extends StatelessWidget {
         Expanded(child: Semantics(header: true, child: Text(title, style: head(26), maxLines: 1, overflow: TextOverflow.ellipsis))),
       ])),
       Expanded(child: child),
-    ])))));
+    ]))))));
 }
 
 /// A friend, head and shoulders, with the lower edge faded away.

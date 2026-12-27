@@ -32,6 +32,6 @@ class Noorabagh extends StatelessWidget {
     title: appTitle, debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: lagoon, surface: paper), fontFamily: 'Figtree', scaffoldBackgroundColor: paper, splashFactory: NoSplash.splashFactory),
     // Large text is honoured up to a size that still fits the puzzle screen.
-    builder: (c, child) => AnnotatedRegion(value: SystemUiOverlayStyle.dark, child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25, child: child!)),
+    builder: (c, child) => AnnotatedRegion(value: SystemUiOverlayStyle.light, child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.25, child: child!)),
     home: home));
 }

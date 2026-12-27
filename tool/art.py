@@ -49,9 +49,9 @@ def save(im, path, **k):
 
 
 def banner(w, h):
-    im = garden(0, 0, ()).resize((int(w * .72), int(w * .72 * 1.5)), Image.LANCZOS)
+    im = garden(0, 0, ()).resize((int(w * .6), int(w * .6 * 1.5)), Image.LANCZOS)
     out = glow(w, h, 'FBE3AE', 'F2B84B')
-    top = int(im.height * .27)
+    top = int(im.height * .24)
     art = im.crop((0, top, im.width, top + h))
     fade = Image.new('L', art.size, 255)
     ImageDraw.Draw(fade).rectangle((0, 0, int(w * .1), h), fill=0)

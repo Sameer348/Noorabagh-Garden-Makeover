@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noorabagh/garden.dart';
 import 'package:noorabagh/game/board.dart';
+import 'package:noorabagh/game/levels.dart';
 import 'package:noorabagh/ui/home.dart';
 import 'package:noorabagh/ui/play.dart';
 import 'package:noorabagh/ui/scene.dart';
 import 'package:noorabagh/ui/widgets.dart';
-import '../test/ui_test.dart' show open, frames, save, tap, move;
+import '../test/ui_test.dart' show open, frames, save, tap, move, rest;
 import 'screens.dart' show fonts, grab, pictures;
 
 const sets = [
@@ -82,13 +83,13 @@ void main() {
       await finished(0);
       await shot();
 
-      // Part-way through digging: water has reached the first bulb.
+      // Really played until the water has reached a bulb or two.
       final q = await game(22, 8);
-      for (var i = 0; i < cells; i++) {
-        if (i ~/ cols < 5 && !q.board.bulb[i]) q.board.dug[i] = true;
+      for (var n = 0; n < 9 && [for (var i = 0; i < cells; i++) if (q.board.bulb[i] && q.board.wet[i]) i].length < 2; n++) {
+        final (a, b) = botMove(q.board);
+        await move(t, a, b);
+        await rest(t, q);
       }
-      q.board.wet.setAll(0, [for (final (i, d) in q.board.dug.indexed) d && i % 3 != 1]);
-      q.view.sync();
       await frames(t, 4);
       await shot();
 
@@ -117,12 +118,12 @@ void main() {
 
       final p = await game(6, 5), open_ = [for (var i = 0; i < cells; i++) if (p.board.tiles[i] != null) i];
       final a = open_.firstWhere((i) => i ~/ cols == 4 && i % cols > 1 && i % cols < 5 && open_.contains(i + 1));
-      for (final (i, power) in [(a, Power.bomb), (a + 1, Power.row), (a - cols, Power.rainbow), (a + cols, Power.col), (a + cols + 1, Power.kite)]) {
+      for (final (i, power) in [(a, Power.bomb), (a + 1, Power.row), (a + cols, Power.col), (a + cols + 1, Power.kite)]) {
         p.board.tiles[i]?..kind = -1..power = power;
       }
       p.view.sync();
       await move(t, a, a + 1);
-      await frames(t, 12);
+      await frames(t, 10);
       await shot();
 
       for (final a in const [4, 2, 5]) {
