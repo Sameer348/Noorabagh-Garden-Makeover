@@ -177,7 +177,7 @@ def box(x, y, z, w, d, h, m, bevel=.02, rot=0):
     return put(bm, m, False, min(bevel, w / 3, d / 3, h / 3))
 
 
-def lathe(profile, m, x=0, y=0, z=0, n=32, ribs=0, depth=0):
+def lathe(profile, m, x=0, y=0, z=0, n=32, ribs=0, depth=0, soft=False):
     """Spins (radius, height) points round an upright axis; ribs give flutes or segments."""
     bm = bmesh.new()
     rings = []
@@ -191,8 +191,10 @@ def lathe(profile, m, x=0, y=0, z=0, n=32, ribs=0, depth=0):
             bm.faces.new(ring)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0005)
     o = put(bm, m)
-    e = o.modifiers.new('s', 'EDGE_SPLIT')
-    e.split_angle = .75
+    if soft:
+        o.modifiers.new('u', 'SUBSURF').render_levels = 2
+    else:
+        o.modifiers.new('s', 'EDGE_SPLIT').split_angle = .75
     return o
 
 

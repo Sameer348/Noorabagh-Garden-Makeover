@@ -1158,7 +1158,7 @@ def crop(s, objects):
     cam, d = s.camera, Vector(SUN)
     xs, ys = [], []
     for o in objects:
-        for v in o.data.vertices[::max(1, len(o.data.vertices) // 400)]:
+        for v in list(o.data.vertices)[::max(1, len(o.data.vertices) // 400)]:
             p = o.matrix_world @ v.co
             for q in (p, p - d * (p.z / d.z)):
                 c = world_to_camera_view(s, cam, q)

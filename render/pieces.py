@@ -20,7 +20,7 @@ def leaf(x, y, z, rot, k, m, bend=.25, w=.36):
 
 
 def pomegranate():
-    lathe([(.0, -.86), (.35, -.84), (.68, -.66), (.9, -.3), (.95, .02), (.86, .36), (.62, .62), (.34, .76), (.24, .84)], mat('D2202C', rough=.25, coat=1, bump=.05, scale=2.5, other='8E0F28'), n=48, ribs=6, depth=.05)
+    lathe([(.0, -.86), (.35, -.84), (.68, -.66), (.9, -.3), (.95, .02), (.86, .36), (.62, .62), (.34, .76), (.24, .84)], mat('D2202C', rough=.25, coat=1, bump=.05, scale=2.5, other='B5142A'), n=48, ribs=6, depth=.05, soft=True)
     m = mat('E8743B', rough=.4, coat=.5, other='B3252B', scale=3)
     for i in range(6):
         a = i * pi / 3 + .3
@@ -29,18 +29,18 @@ def pomegranate():
 
 def lemon():
     with at(roll=.62):
-        lathe([(0, -1.05), (.13, -1.0), (.24, -.86), (.55, -.62), (.7, -.2), (.7, .2), (.55, .62), (.24, .86), (.13, .97), (0, 1.0)], mat('FFC81E', rough=.3, coat=.8, bump=.35, scale=11, vary=.08, other='F5A80C'), n=40)
+        lathe([(0, -1.05), (.13, -1.0), (.24, -.86), (.55, -.62), (.7, -.2), (.7, .2), (.55, .62), (.24, .86), (.13, .97), (0, 1.0)], mat('FFC81E', rough=.3, coat=.8, bump=.35, scale=11, vary=.08, other='FFB400'), n=40, soft=True)
     leaf(.42, -.2, .55, -1.0, .75, mat(LEAF, rough=.35, coat=.6, scale=4))
 
 
 def fig():
-    lathe([(0, -.88), (.4, -.84), (.72, -.6), (.84, -.25), (.74, .12), (.48, .44), (.26, .7), (.17, .92), (.13, 1.02)], mat('7A3FA0', rough=.35, coat=.6, scale=2, other='3B1B5E', bump=.05), n=60, ribs=12, depth=.07)
+    lathe([(0, -.88), (.4, -.84), (.72, -.6), (.84, -.25), (.74, .12), (.48, .44), (.26, .7), (.17, .92), (.13, 1.02)], mat('8A45B8', rough=.35, coat=.6, scale=2, other='5E2C86', bump=.05), n=60, ribs=12, depth=.07, soft=True)
     cyl(0, 0, .98, .1, .16, mat('8FA85A'))
     ring(0, -.05, -.83, .16, .05, mat('E08AA0'), 0)
 
 
 def mint():
-    m = mat('3FAE49', rough=.3, coat=.7, scale=3, other='1F7A35')
+    m = mat('3FAE49', rough=.3, coat=.7, scale=3, other='2F9440')
     for r, k, y in ((0, 1.55, -.05), (.95, 1.2, .06), (-.95, 1.2, .06)):
         leaf(0, y, -.78, r, k, m, .3, .4)
     tube([(0, -.02, -.95), (0, -.05, -.4), (0, -.12, .3)], .05, mat('BFE08A'), .02)
@@ -50,16 +50,16 @@ def tile():
     def plate(r, d, m, y, turn=0, inner=.74):
         with at(0, y, 0, tilt=pi / 2):
             slab(star(8, r, r * inner, turn), 0, d, m, .05)
-    plate(1.02, .3, glaze('1E62D0', '123F9A'), .1)
+    plate(1.02, .3, glaze('1E62D0', '1A54BC'), .1)
     plate(.78, .1, glaze('EAF4FF'), -.18)
-    plate(.62, .1, glaze('27A7D8', '1B78C0'), -.24)
+    plate(.62, .1, glaze('27B4E8', '2199D6'), -.24)
     with at(0, -.36, 0, tilt=pi / 2):
         ball(0, 0, 0, .19, glaze('FFC53A'), sz=.5)
 
 
 def jasmine():
     with at(0, .1, -.02, tilt=pi / 2 - .12):
-        blossom(0, 0, 0, 1.0, mat('FFF6F2', rough=.45, soft=.25, scale=1.6, other='FFC2D6', bump=.02), None, 5, .2, 1, pi / 2)
+        blossom(0, 0, 0, 1.0, mat('FFF6F2', rough=.45, soft=.25, scale=1.6, other='FFE0EA', bump=0), None, 5, .2, 1, pi / 2)
         ball(0, 0, .12, .24, mat('FFB81F', rough=.5, bump=.5, scale=16), sz=.7)
 
 
@@ -120,8 +120,8 @@ def kite():
 
 
 def jar(glazed=False):
-    m = glaze('1C6FB8', '0E4A8C') if glazed else mat('CC7042', rough=.7, bump=.25, scale=5, other='A64E2B')
-    lathe([(.42, -.95), (.62, -.8), (.88, -.3), (.9, .1), (.7, .46), (.48, .6), (.46, .72), (.6, .84), (.58, .92), (.4, .9), (.38, .6)], m, n=48)
+    m = glaze('1C6FC8', '185FB4') if glazed else mat('CC7042', rough=.7, bump=.25, scale=5, other='BA6038')
+    lathe([(.42, -.95), (.62, -.8), (.88, -.3), (.9, .1), (.7, .46), (.48, .6), (.46, .72), (.6, .84), (.58, .92), (.4, .9), (.38, .6)], m, n=48, soft=True)
     trim = glaze('FFF3DC') if glazed else mat('F0C59A', rough=.7)
     ring(0, 0, .24, .85, .05, trim)
     ring(0, 0, -.42, .84, .05, trim)
@@ -150,7 +150,7 @@ def vine():
 
 def koi():
     """Seen from above, swimming down and to the left."""
-    w = mat('FF7A1F', rough=.2, coat=1, other='FFF3E6', scale=1.35, bump=.03, vary=.1)
+    w = mat('FF6A10', rough=.2, coat=1, other='FFF6EC', scale=1.7, bump=.02, vary=.1)
     fin = mat('FFD9B0', rough=.3, coat=.5, soft=.3, other='FF9A4A', scale=3)
     spine = [Vector((.16 * sin(t * 3.4 + .3) * 1.4, 0, -.92 + t * 1.45)) for i in range(15) for t in [i / 14]]
     bm = bmesh.new()
@@ -174,7 +174,7 @@ def koi():
 
 
 def bulb():
-    lathe([(.0, -.55), (.4, -.45), (.52, -.15), (.36, .2), (.12, .45), (.05, .62)], mat('E8C9A0', rough=.5, coat=.3, other='B5764A', scale=3), n=36, ribs=9, depth=.06)
+    lathe([(.0, -.55), (.4, -.45), (.52, -.15), (.36, .2), (.12, .45), (.05, .62)], mat('E8C9A0', rough=.5, coat=.3, other='B5764A', scale=3), n=36, ribs=9, depth=.06, soft=True)
     for s in (-1, 1):
         leaf(0, 0, .4, s * .5, .55, mat('8CC152', rough=.4, coat=.4), .2, .28)
 
@@ -210,7 +210,9 @@ ALL = {'t0': pomegranate, 't1': lemon, 't2': fig, 't3': mint, 't4': tile, 't5': 
        'jar1': jar, 'jar2': lambda: jar(True), 'vine': vine, 'koi': koi, 'bulb': bulb, 'lotus': lotus, 'spring': spring, 'star': token, 'coin': coin}
 
 if __name__ == '__main__':
-    reset()
+    s = reset()
+    s.view_settings.view_transform, s.view_settings.look = 'Standard', 'None'
+    s.view_settings.exposure = -.35
     camera((0, -8, 1.6), (0, 0, 0), 256, 256, ortho=2.42)
     sun((.5, .75, -1), 2.6, 'FFF1DC', .3, 'BFD6F2', .75)
     lamp(-3, -5, 4, 3, 230, 'FFF6E8')
