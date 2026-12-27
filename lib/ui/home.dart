@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart' hide Page;
-import '../art/draw.dart';
-import '../cafe.dart';
+import '../garden.dart';
 import '../store.dart';
+import '../spots.dart';
 import 'play.dart';
+import 'scene.dart';
 import 'settings.dart';
 import 'widgets.dart';
 
-/// The cafe: one full-screen scene for each area, walked through sideways.
+/// The gardens: one full-screen scene for each area, walked through sideways.
 class Home extends StatefulWidget {
   const Home({super.key});
   @override
@@ -75,15 +76,14 @@ class HomeState extends State<Home> {
     _list = false;
   });
 
-  /// Touching a piece of the scene opens it. The frontmost one wins.
+  /// Touching a piece of the garden opens it. The frontmost one wins, and the paving is only on the list.
   void _touch(Offset p, Size z) {
     if (_slot != null || _list) return _close();
     if (!_store.isOpen(area)) return;
-    final k = z.width / 100 < z.height / 165 ? z.width / 100 : z.height / 165, at = Offset((p.dx - z.width / 2) / k + 50, (p.dy - z.height * .6) / k + 92);
-    final slots = areas[area].slots;
-    for (var n = slots.length - 1; n >= 2; n--) {
-      final d = at - slots[n].at;
-      if (d.dx.abs() < slots[n].size * .3 && d.dy.abs() < slots[n].size * .3) {
+    final at = toCanvas(p, z), styles = _store.styles(area);
+    for (var n = slotsPerArea - 1; n > 0; n--) {
+      final (x, y, w, h) = spots[area]['$n${styles[n]}']!;
+      if (Rect.fromLTWH(x, y, w, h).deflate(12).contains(at)) {
         Game.of(context).sound.play('tap', .5);
         return _open(n);
       }
@@ -94,7 +94,7 @@ class HomeState extends State<Home> {
     final slot = _slot!, first = _store.styles(area)[slot] == undone, sound = Game.of(context).sound;
     if (!_store.restore(area, slot, _style)) return;
     sound..play('place')..buzz(strong: true);
-    if (first) sound.play('purr', .5);
+    if (first) sound.play('call', .4);
     setState(() {
       _slot = null;
       _placed = (_placed.$1 + 1, area, slot);
@@ -120,8 +120,8 @@ class HomeState extends State<Home> {
           if (!_store.isOpen(a)) _Locked(a),
         ]))),
       // A soft shade keeps the bars readable over any scene.
-      IgnorePointer(child: Container(height: 150, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x663A231B), Color(0x003A231B)])))),
-      SafeArea(minimum: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Column(children: [
+      IgnorePointer(child: Container(height: 150, decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x7716323D), Color(0x0016323D)])))),
+      SafeArea(minimum: const EdgeInsets.fromLTRB(14, 8, 14, 14), child: Align(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Column(children: [
         Row(children: [const Expanded(child: Align(alignment: Alignment.centerLeft, child: Purse())), const SizedBox(width: 10), RoundIcon(Icons.settings_rounded, 'Settings', onTap: () => go<void>(context, const Settings()))]),
         const SizedBox(height: 10),
         _Title(area, _store.done(area)),
@@ -138,31 +138,31 @@ class HomeState extends State<Home> {
     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
       for (var a = 0; a < areas.length; a++) Press(label: areas[a].name, selected: a == area, onTap: () => _walk(a), child: SizedBox(width: 44, height: 40, child: Center(child: AnimatedContainer(
         duration: const Duration(milliseconds: 200), width: a == area ? 26 : 12, height: 12,
-        decoration: BoxDecoration(color: a == area ? mustard : (_store.finished(a) ? teal : cream), borderRadius: BorderRadius.circular(6), border: Border.all(color: espresso, width: 1.6)))))),
+        decoration: BoxDecoration(color: a == area ? saffron : (_store.finished(a) ? lagoon : paper), borderRadius: BorderRadius.circular(6), border: Border.all(color: ink, width: 1.6)))))),
     ]),
     const SizedBox(height: 6),
     Row(children: [
       Expanded(child: Stack(clipBehavior: Clip.none, children: [
-        SizedBox(width: double.infinity, child: Enamel(_store.finished(area) ? 'Restyle' : 'To do', big: true, color: mustard, lead: Icon(_store.finished(area) ? Icons.brush_rounded : Icons.assignment_rounded, color: espresso), onTap: _store.isOpen(area) ? () => setState(() => _list = true) : null)),
+        SizedBox(width: double.infinity, child: Glaze(_store.finished(area) ? 'Restyle' : 'To do', big: true, color: saffron, lead: Icon(_store.finished(area) ? Icons.brush_rounded : Icons.assignment_rounded, color: ink), onTap: _store.isOpen(area) ? () => setState(() => _list = true) : null)),
         if (_store.canWork && area == _store.current && !_store.finished(area)) const Positioned(right: -4, top: -8, child: _Dot()),
       ])),
       const SizedBox(width: 12),
-      Expanded(child: SizedBox(width: double.infinity, child: Enamel('Level ${_store.level + 1}', big: true, lead: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28), onTap: _play))),
+      Expanded(child: SizedBox(width: double.infinity, child: Glaze('Level ${_store.level + 1}', big: true, lead: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 28), onTap: _play))),
     ]),
   ]);
 
   Widget _jobs(Size z) {
     final styles = _store.styles(area), order = [for (var n = 0; n < slotsPerArea; n++) if (styles[n] == undone) n, for (var n = 0; n < slotsPerArea; n++) if (styles[n] != undone) n];
-    return MenuCard(key: const ValueKey('jobs'), padding: const EdgeInsets.fromLTRB(14, 10, 8, 4), child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [Expanded(child: Text(_store.finished(area) ? 'Change anything, free' : 'Jobs for today', style: head(21))), IconButton(tooltip: 'Close', onPressed: _close, icon: const Icon(Icons.close_rounded, color: espresso))]),
+    return Panel(key: const ValueKey('jobs'), padding: const EdgeInsets.fromLTRB(14, 10, 8, 4), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [Expanded(child: Text(_store.finished(area) ? 'Change anything, free' : 'What shall we mend?', style: head(21))), IconButton(tooltip: 'Close', onPressed: _close, icon: const Icon(Icons.close_rounded, color: ink))]),
       ConstrainedBox(constraints: BoxConstraints(maxHeight: z.height * .42), child: ListView(shrinkWrap: true, padding: const EdgeInsets.only(bottom: 8), children: [
         for (final n in order) Press(
           label: '${areas[area].slots[n].name}, ${styles[n] == undone ? 'costs ${starCosts[n]} stars' : 'done, change it'}', onTap: () => _open(n),
           child: Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: Row(children: [
             SizedBox(width: 52, height: 52, child: SlotView(area, n, styles[n])),
             const SizedBox(width: 12),
-            Expanded(child: Text(areas[area].slots[n].name, style: body(17, espresso))),
-            if (styles[n] == undone) ...[Text('${starCosts[n]}', style: digits(19, _store.stars >= starCosts[n] ? espresso : tomato)), const SizedBox(width: 3), Art.star(size: 26)] else const Icon(Icons.check_circle_rounded, color: teal, size: 26),
+            Expanded(child: Text(areas[area].slots[n].name, style: body(17, ink))),
+            if (styles[n] == undone) ...[Text('${starCosts[n]}', style: digits(19, _store.stars >= starCosts[n] ? ink : ruby)), const SizedBox(width: 3), const Pic('star', size: 28)] else const Icon(Icons.check_circle_rounded, color: lagoon, size: 26),
             const SizedBox(width: 8),
           ]))),
       ])),
@@ -171,19 +171,19 @@ class HomeState extends State<Home> {
 
   Widget _picker() {
     final slot = areas[area].slots[_slot!], now = _store.styles(area)[_slot!], cost = starCosts[_slot!], first = now == undone, can = !first || _store.stars >= cost;
-    return MenuCard(key: const ValueKey('picker'), padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Row(children: [Expanded(child: Text(slot.name, style: head(21))), IconButton(tooltip: 'Close', onPressed: _close, icon: const Icon(Icons.close_rounded, color: espresso))]),
+    return Panel(key: const ValueKey('picker'), padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [Expanded(child: Text(slot.name, style: head(21))), IconButton(tooltip: 'Close', onPressed: _close, icon: const Icon(Icons.close_rounded, color: ink))]),
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (var s = 0; s < 3; s++) Expanded(child: Press(label: slot.styles[s], selected: _style == s, onTap: () => setState(() => _style = s), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Column(children: [
-          AspectRatio(aspectRatio: 1.05, child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.all(3), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: _style == s ? tomato : const Color(0x00CB4030), width: 3)), child: SlotView(area, _slot!, s))),
+          AspectRatio(aspectRatio: 1.05, child: AnimatedContainer(duration: const Duration(milliseconds: 160), padding: const EdgeInsets.all(3), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: _style == s ? ruby : const Color(0x00C93247), width: 3)), child: SlotView(area, _slot!, s))),
           const SizedBox(height: 4),
-          Text(slot.styles[s], textAlign: TextAlign.center, maxLines: 2, style: body(13.5, _style == s ? const Color(0xFFA83022) : mocha).copyWith(height: 1.15)),
+          Text(slot.styles[s], textAlign: TextAlign.center, maxLines: 2, style: body(13.5, _style == s ? const Color(0xFFA3203A) : dusk).copyWith(height: 1.15)),
         ])))),
       ]),
       const SizedBox(height: 10),
       can
-        ? Enamel(first ? 'Do it for $cost' : 'Keep this one', big: true, lead: first ? Art.star(size: 26) : null, onTap: _confirm)
-        : Column(children: [Text('You need $cost ${cost == 1 ? 'star' : 'stars'}. Win a level to earn one.', textAlign: TextAlign.center, style: body(15)), const SizedBox(height: 8), Enamel('Level ${_store.level + 1}', big: true, lead: const Icon(Icons.play_arrow_rounded, color: Colors.white), onTap: _play)]),
+        ? Glaze(first ? 'Do it for $cost' : 'Keep this one', big: true, lead: first ? const Pic('star', size: 28) : null, onTap: _confirm)
+        : Column(children: [Text('You need $cost ${cost == 1 ? 'star' : 'stars'}. Win a level to earn one.', textAlign: TextAlign.center, style: body(15)), const SizedBox(height: 8), Glaze('Level ${_store.level + 1}', big: true, lead: const Icon(Icons.play_arrow_rounded, color: Colors.white), onTap: _play)]),
     ]));
   }
 }
@@ -191,7 +191,7 @@ class HomeState extends State<Home> {
 class _Dot extends StatelessWidget {
   const _Dot();
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(child: Container(width: 26, height: 26, alignment: Alignment.center, decoration: BoxDecoration(color: tomato, shape: BoxShape.circle, border: Border.all(color: cream, width: 2.4)), child: Text('!', style: digits(15, Colors.white))));
+  Widget build(BuildContext context) => ExcludeSemantics(child: Container(width: 26, height: 26, alignment: Alignment.center, decoration: BoxDecoration(color: ruby, shape: BoxShape.circle, border: Border.all(color: paper, width: 2.4)), child: Text('!', style: digits(15, Colors.white))));
 }
 
 class _Title extends StatelessWidget {
@@ -200,12 +200,12 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(header: true, label: '${areas[area].name}, $done of $slotsPerArea done', excludeSemantics: true, child: Container(
     padding: const EdgeInsets.fromLTRB(20, 7, 20, 9),
-    decoration: BoxDecoration(color: espresso.withValues(alpha: .82), borderRadius: BorderRadius.circular(18)),
+    decoration: BoxDecoration(color: ink.withValues(alpha: .82), borderRadius: BorderRadius.circular(18)),
     child: Column(mainAxisSize: MainAxisSize.min, children: [
-      Text(areas[area].name, style: head(20, cream)),
+      Text(areas[area].name, style: head(20, paper)),
       const SizedBox(height: 6),
       Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var n = 0; n < slotsPerArea; n++) AnimatedContainer(duration: const Duration(milliseconds: 240), width: 15, height: 6, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(color: n < done ? mustard : const Color(0x55FFF6E6), borderRadius: BorderRadius.circular(3))),
+        for (var n = 0; n < slotsPerArea; n++) AnimatedContainer(duration: const Duration(milliseconds: 240), width: 15, height: 6, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(color: n < done ? saffron : const Color(0x55FFF8E8), borderRadius: BorderRadius.circular(3))),
       ]),
     ])));
 }
@@ -214,10 +214,10 @@ class _Locked extends StatelessWidget {
   const _Locked(this.area);
   final int area;
   @override
-  Widget build(BuildContext context) => ColoredBox(color: const Color(0xA63A231B), child: Center(child: Padding(padding: const EdgeInsets.all(40), child: Column(mainAxisSize: MainAxisSize.min, children: [
-    const Icon(Icons.lock_rounded, size: 54, color: mustard),
+  Widget build(BuildContext context) => ColoredBox(color: const Color(0xB316323D), child: Center(child: Padding(padding: const EdgeInsets.all(40), child: Column(mainAxisSize: MainAxisSize.min, children: [
+    const Icon(Icons.lock_rounded, size: 54, color: saffron),
     const SizedBox(height: 10),
-    Text('Finish the ${areas[area - 1].name} first', textAlign: TextAlign.center, style: head(22, cream)),
+    Text('Finish the ${areas[area - 1].name} first', textAlign: TextAlign.center, style: head(22, paper)),
   ]))));
 }
 
@@ -226,12 +226,12 @@ class _Finished extends StatelessWidget {
   final int area;
   @override
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
-    const Portrait(Who.biscuit, size: 130, happy: true),
+    const Portrait(Who.moti, size: 170, happy: true),
     const SizedBox(height: 8),
     Text('${areas[area].name} is ready!', textAlign: TextAlign.center, style: head(26)),
     const SizedBox(height: 6),
-    Text('A thank-you from the regulars: one more spoon and one more stir.', textAlign: TextAlign.center, style: body(16)),
+    Text('Moti dug up a present: one more trowel and one more breeze.', textAlign: TextAlign.center, style: body(16)),
     const SizedBox(height: 16),
-    Enamel('Wonderful', big: true, onTap: () => Navigator.pop(context)),
+    Glaze('Wonderful', big: true, onTap: () => Navigator.pop(context)),
   ]);
 }

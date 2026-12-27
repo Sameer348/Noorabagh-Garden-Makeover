@@ -1,21 +1,19 @@
 import 'dart:math';
-import 'dart:ui' as ui;
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart' hide Page;
-import '../art/draw.dart';
-import '../art/people.dart';
-import '../art/pieces.dart';
 import '../audio.dart';
-import '../cafe.dart';
-import '../game/board.dart';
+import '../garden.dart';
 import '../store.dart';
+import 'scene.dart';
 
+const ink = Color(0xFF16323D), dusk = Color(0xFF4A6470), paper = Color(0xFFFFF8E8), sand = Color(0xFFF1E0BC), gilt = Color(0xFFD9A441);
+const saffron = Color(0xFFFFB62E), ruby = Color(0xFFC93247), lagoon = Color(0xFF138A83);
 const easeOut = Cubic(.23, 1, .32, 1), spring = Cubic(.3, 1.5, .5, 1);
-const _shade = [BoxShadow(color: Color(0x403A231B), blurRadius: 10, offset: Offset(0, 4))];
+const _shade = [BoxShadow(color: Color(0x4016323D), blurRadius: 10, offset: Offset(0, 4))];
 
-TextStyle head(double s, [Color c = espresso]) => TextStyle(fontFamily: 'Literata', fontWeight: FontWeight.w600, fontSize: s, color: c, height: 1.15);
-TextStyle body([double s = 16, Color c = mocha]) => TextStyle(fontFamily: 'Figtree', fontWeight: FontWeight.w500, fontSize: s, color: c, height: 1.4);
-TextStyle digits(double s, [Color c = espresso]) => TextStyle(fontFamily: 'Figtree', fontWeight: FontWeight.w700, fontSize: s, color: c, height: 1.1, fontFeatures: const [FontFeature.tabularFigures()]);
+TextStyle head(double s, [Color c = ink]) => TextStyle(fontFamily: 'Oswald', fontWeight: FontWeight.w600, fontSize: s, color: c, height: 1.2, letterSpacing: .2);
+TextStyle body([double s = 16, Color c = dusk]) => TextStyle(fontFamily: 'Figtree', fontWeight: FontWeight.w500, fontSize: s, color: c, height: 1.4);
+TextStyle digits(double s, [Color c = ink]) => TextStyle(fontFamily: 'Figtree', fontWeight: FontWeight.w700, fontSize: s, color: c, height: 1.1, fontFeatures: const [FontFeature.tabularFigures()]);
+Color tone(Color c, double k) => Color.lerp(c, k > 0 ? Colors.white : Colors.black, k.abs())!;
 
 /// Shared by every screen.
 class Game extends InheritedWidget {
@@ -36,21 +34,27 @@ Future<T?> go<T>(BuildContext c, Widget page) => Navigator.of(c).push(PageRouteB
 
 /// A card in the middle of a dimmed screen.
 Future<T?> card<T>(BuildContext c, WidgetBuilder build, {bool dismissible = false}) => showGeneralDialog<T>(
-  context: c, barrierDismissible: dismissible, barrierLabel: 'Close', barrierColor: const Color(0x993A231B), transitionDuration: const Duration(milliseconds: 260),
+  context: c, barrierDismissible: dismissible, barrierLabel: 'Close', barrierColor: const Color(0xA616323D), transitionDuration: const Duration(milliseconds: 260),
   transitionBuilder: (c, a, _, child) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .93, end: 1.0).animate(CurvedAnimation(parent: a, curve: easeOut)), child: child)),
   pageBuilder: (c, _, _) => PopScope(canPop: dismissible, child: SafeArea(minimum: const EdgeInsets.all(20), child: Center(child: Material(type: MaterialType.transparency, child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 400), child: MenuCard(child: SingleChildScrollView(child: Builder(builder: build)))))))));
+    constraints: const BoxConstraints(maxWidth: 400), child: Panel(crest: true, child: SingleChildScrollView(child: Builder(builder: build)))))))));
 
-/// Cream card with a thin printed frame, like a cafe menu.
-class MenuCard extends StatelessWidget {
-  const MenuCard({super.key, required this.child, this.padding = const EdgeInsets.all(18)});
+/// Parchment held in a turquoise tile frame, with a star at the top when it is a [crest]ed card.
+class Panel extends StatelessWidget {
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.crest = false});
   final Widget child;
   final EdgeInsets padding;
+  final bool crest;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(7),
-    decoration: BoxDecoration(color: cream, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x553A231B), blurRadius: 24, offset: Offset(0, 10))]),
-    child: Container(padding: padding, decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDDBB8D), width: 1.6)), child: child));
+  Widget build(BuildContext context) {
+    final box = Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF1FA39A), Color(0xFF0D6E6B)]), borderRadius: BorderRadius.circular(26), boxShadow: const [BoxShadow(color: Color(0x6616323D), blurRadius: 26, offset: Offset(0, 12))]),
+      child: Container(
+        padding: crest ? padding + const EdgeInsets.only(top: 12) : padding,
+        decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(21), border: Border.all(color: gilt, width: 2)), child: child));
+    return crest ? Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [box, const Positioned(top: -24, child: Pic('star', size: 54))]) : box;
+  }
 }
 
 /// Anything pressable: shrinks at once under the finger.
@@ -84,9 +88,9 @@ class _PressState extends State<Press> {
   }
 }
 
-/// An enamel sign of a button: a dark rim and a light inner line.
-class Enamel extends StatelessWidget {
-  const Enamel(this.text, {super.key, required this.onTap, this.color = tomato, this.lead, this.big = false});
+/// A glazed button: light catches its upper half, and it stands on a darker foot.
+class Glaze extends StatelessWidget {
+  const Glaze(this.text, {super.key, required this.onTap, this.color = lagoon, this.lead, this.big = false});
   final String text;
   final Widget? lead;
   final VoidCallback? onTap;
@@ -94,16 +98,17 @@ class Enamel extends StatelessWidget {
   final bool big;
   @override
   Widget build(BuildContext context) {
-    final k = onTap == null ? const Color(0xFFDACDBC) : color, ink = onTap == null ? mocha : (k.computeLuminance() > .35 ? espresso : Colors.white), r = big ? 20.0 : 16.0;
-    return Press(onTap: onTap, label: text, child: Container(
-      constraints: BoxConstraints(minHeight: big ? 60 : 48, minWidth: big ? 130 : 0), padding: const EdgeInsets.all(3.5),
-      decoration: BoxDecoration(color: k, borderRadius: BorderRadius.circular(r), border: Border.all(color: tone(k, -.38), width: 2), boxShadow: _shade),
+    final k = onTap == null ? const Color(0xFFCFCBBE) : color, text = onTap == null ? dusk : (k.computeLuminance() > .35 ? ink : Colors.white), r = big ? 22.0 : 17.0;
+    return Press(onTap: onTap, label: this.text, child: Container(
+      constraints: BoxConstraints(minHeight: big ? 62 : 50, minWidth: big ? 130 : 0), padding: const EdgeInsets.only(bottom: 5),
+      decoration: BoxDecoration(color: tone(k, -.36), borderRadius: BorderRadius.circular(r), boxShadow: _shade),
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: big ? 14 : 12, vertical: 6),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(r - 5), border: Border.all(color: tone(k, .45), width: 1.4)),
+        constraints: BoxConstraints(minHeight: big ? 57 : 45),
+        padding: EdgeInsets.symmetric(horizontal: big ? 16 : 14, vertical: 6),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(r - 1), border: Border.all(color: tone(k, .4), width: 1.5), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: const [0, .48, .52, 1], colors: [tone(k, .2), tone(k, .08), k, k])),
         child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
           if (lead != null) ...[lead!, const SizedBox(width: 8)],
-          Flexible(child: big ? FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, style: head(22, ink))) : Text(text, textAlign: TextAlign.center, style: head(17, ink))),
+          Flexible(child: big ? FittedBox(fit: BoxFit.scaleDown, child: Text(this.text, maxLines: 1, style: head(22, text))) : Text(this.text, textAlign: TextAlign.center, style: head(17, text))),
         ]))));
   }
 }
@@ -115,8 +120,8 @@ class RoundIcon extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Press(label: label, onTap: onTap, child: Container(
-    width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: cream, border: Border.all(color: const Color(0xFFDDBB8D), width: 1.6), boxShadow: _shade),
-    child: Icon(icon, color: espresso, size: 25)));
+    width: 48, height: 48, decoration: BoxDecoration(shape: BoxShape.circle, color: paper, border: Border.all(color: gilt, width: 2), boxShadow: _shade),
+    child: Icon(icon, color: ink, size: 25)));
 }
 
 /// Stars and coins, side by side.
@@ -125,47 +130,27 @@ class Purse extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Game.of(context).store;
-    Widget pill(Art art, int v, String label) => Semantics(label: '$v $label', excludeSemantics: true, child: Container(
-      height: 42, padding: const EdgeInsets.fromLTRB(6, 0, 13, 0),
-      decoration: BoxDecoration(color: cream, borderRadius: BorderRadius.circular(21), border: Border.all(color: const Color(0xFFDDBB8D), width: 1.6), boxShadow: _shade),
+    Widget pill(String pic, int v, String label) => Semantics(label: '$v $label', excludeSemantics: true, child: Container(
+      height: 42, padding: const EdgeInsets.fromLTRB(4, 0, 14, 0),
+      decoration: BoxDecoration(color: paper, borderRadius: BorderRadius.circular(21), border: Border.all(color: gilt, width: 2), boxShadow: _shade),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        art, const SizedBox(width: 5),
+        Pic(pic, size: 34), const SizedBox(width: 5),
         TweenAnimationBuilder(tween: IntTween(begin: v, end: v), duration: const Duration(milliseconds: 600), curve: easeOut, builder: (_, n, _) => Text('$n', style: digits(18))),
       ])));
     return ListenableBuilder(listenable: s, builder: (_, _) => FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-      pill(Art.star(size: 30), s.stars, s.stars == 1 ? 'star' : 'stars'), const SizedBox(width: 8), pill(Art.coin(size: 28), s.coins, 'coins'),
+      pill('star', s.stars, s.stars == 1 ? 'star' : 'stars'), const SizedBox(width: 8), pill('coin', s.coins, 'coins'),
     ])));
   }
 }
 
-/// A small picture drawn by the game's own art.
-// ignore_for_file: prefer_const_constructors_in_immutables
-class Art extends StatelessWidget {
-  const Art(this.draw, {super.key, this.size = 40, this.id = ''});
-  Art.star({super.key, this.size = 40, bool lit = true}) : draw = ((c, o, r) => drawStar(c, o, r, lit: lit)), id = 'star$lit';
-  Art.coin({super.key, this.size = 40}) : draw = drawCoin, id = 'coin';
-  Art.goal(GoalType g, int kind, {super.key, this.size = 40}) : id = '$g$kind', draw = ((c, o, r) => switch (g) {
-    GoalType.tile => drawPiece(c, o, r * .92, kind),
-    GoalType.cake => drawPiece(c, o, r * .92, cake),
-    GoalType.crate => drawCrate(c, o, r * .92, 1),
-    GoalType.foam => drawFoam(c, o, r * .84, 0),
-    GoalType.stain => drawStain(c, o, r * .96, 2),
-  });
-  Art.power(Power p, {super.key, this.size = 40}) : id = '$p', draw = ((c, o, r) => drawPiece(c, o, r * .9, -1, p));
-  final void Function(Canvas c, Offset o, double r) draw;
+/// One of the rendered pictures in assets/pieces.
+class Pic extends StatelessWidget {
+  const Pic(this.name, {super.key, this.size = 40, this.turn = 0});
+  final String name;
   final double size;
-  final String id;
+  final int turn;
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(child: CustomPaint(size: Size.square(size), painter: _ArtPaint(this)));
-}
-
-class _ArtPaint extends CustomPainter {
-  const _ArtPaint(this.art);
-  final Art art;
-  @override
-  void paint(Canvas c, Size z) => art.draw(c, z.center(Offset.zero), z.width / 2);
-  @override
-  bool shouldRepaint(_ArtPaint o) => o.art.id != art.id;
+  Widget build(BuildContext context) => RotatedBox(quarterTurns: turn, child: Image.asset('assets/pieces/$name.webp', width: size, height: size, filterQuality: FilterQuality.medium, excludeFromSemantics: true));
 }
 
 /// A page with a back button and a title.
@@ -185,26 +170,19 @@ class Page extends StatelessWidget {
     ])))));
 }
 
-/// Someone from the cafe, head and shoulders.
+/// A friend, head and shoulders, with the lower edge faded away.
 class Portrait extends StatelessWidget {
   const Portrait(this.who, {super.key, this.size = 120, this.happy = false});
   final Who who;
   final double size;
   final bool happy;
   @override
-  Widget build(BuildContext context) => Art((c, o, r) {
-    c.clipRect(Rect.fromCircle(center: o, radius: r));
-    if (who.look case final k?) {
-      c.at(o.dx, o.dy - r * .02, r * .76, () => drawPerson(c, k, happy: happy));
-    } else {
-      c.at(o.dx, o.dy + r * .98, r * .54, () => drawCat(c, Pose.sit, 1, happy: happy));
-    }
-  }, size: size, id: '${who.name}$happy');
+  Widget build(BuildContext context) => ExcludeSemantics(child: Image.asset('assets/people/${who.name}${happy ? 1 : 0}.webp', width: size, height: size, filterQuality: FilterQuality.medium, gaplessPlayback: true));
 }
 
-/// The cafe folk talk; tap to go on.
+/// The friends talk; tap to go on.
 Future<void> talk(BuildContext context, List<(Who, String)> lines) => showGeneralDialog<void>(
-  context: context, barrierColor: const Color(0x663A231B), transitionDuration: const Duration(milliseconds: 280),
+  context: context, barrierColor: const Color(0x6616323D), transitionDuration: const Duration(milliseconds: 280),
   transitionBuilder: (c, a, _, child) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .05), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: easeOut)), child: child)),
   pageBuilder: (_, _, _) => _Talk(lines));
 
@@ -220,7 +198,7 @@ class _TalkState extends State<_Talk> {
   void _next() {
     if (_n + 1 >= widget.lines.length) return Navigator.pop(context);
     setState(() => _n++);
-    if (widget.lines[_n].$1 == Who.biscuit) Game.of(context).sound.play('meow', .6);
+    if (widget.lines[_n].$1 == Who.moti) Game.of(context).sound.play('call', .5);
   }
 
   @override
@@ -229,198 +207,84 @@ class _TalkState extends State<_Talk> {
     final last = _n + 1 == widget.lines.length;
     return PopScope(canPop: false, child: Material(type: MaterialType.transparency, child: Press(label: '${who.label}: $text. Next', onTap: _next, child: SizedBox.expand(child: SafeArea(minimum: const EdgeInsets.fromLTRB(14, 0, 14, 24), child: Align(alignment: Alignment.bottomCenter, child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 520),
-      child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), switchInCurve: easeOut, layoutBuilder: (now, _) => now!, child: Column(key: ValueKey(_n), mainAxisSize: MainAxisSize.min, crossAxisAlignment: who == Who.juno ? CrossAxisAlignment.start : CrossAxisAlignment.end, children: [
-        Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Portrait(who, size: 176, happy: _n.isOdd)),
-        SizedBox(width: double.infinity, child: MenuCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(who.label, style: head(19, switch (who) { Who.juno => teal, Who.pip => tomato, Who.fennel => plum, Who.biscuit => const Color(0xFF9A5413) })),
+      child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), switchInCurve: easeOut, layoutBuilder: (now, _) => now!, child: Column(key: ValueKey(_n), mainAxisSize: MainAxisSize.min, crossAxisAlignment: who == Who.laleh ? CrossAxisAlignment.start : CrossAxisAlignment.end, children: [
+        Portrait(who, size: 210, happy: _n.isOdd),
+        Transform.translate(offset: const Offset(0, -4), child: SizedBox(width: double.infinity, child: Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(who.label, style: head(19, who.color)),
           const SizedBox(height: 4),
-          Text(text, style: body(17, espresso)),
+          Text(text, style: body(17, ink)),
           const SizedBox(height: 8),
           Align(alignment: Alignment.centerRight, child: Text(last ? 'Tap to close' : 'Tap to go on', style: body(13))),
-        ]))),
+        ])))),
       ])))))))));
   }
 }
 
-/// One restored piece close up, for the style cards.
+/// One garden piece close up, for the style cards.
 class SlotView extends StatelessWidget {
   const SlotView(this.area, this.slot, this.style, {super.key});
   final int area, slot, style;
   @override
-  Widget build(BuildContext context) => RepaintBoundary(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: CustomPaint(size: Size.infinite, painter: _SlotPaint(area, slot, style))));
+  Widget build(BuildContext context) => ClipRRect(borderRadius: BorderRadius.circular(12), child: DecoratedBox(
+    decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [areas[area].low, tone(const Color(0xFF8DB04E), area == 5 ? -.35 : .1)])),
+    // Paving is far wider than a card, so its star is shown instead of all of it.
+    child: slot == 0 && style != undone
+      ? ClipRect(child: Transform.scale(scale: 2.1, alignment: const Alignment(0, -.36), child: layerImage(area, slot, style, width: 480, fit: BoxFit.cover)))
+      : Padding(padding: const EdgeInsets.all(5), child: layerImage(area, slot, style, width: 360, fit: BoxFit.contain))));
 }
 
-class _SlotPaint extends CustomPainter {
-  const _SlotPaint(this.area, this.slot, this.style);
-  final int area, slot, style;
+/// Drifting petals by day and fireflies by night.
+class Drift extends StatefulWidget {
+  const Drift(this.night, {super.key});
+  final bool night;
   @override
-  void paint(Canvas c, Size z) {
-    final s = areas[area].slots[slot];
-    c.drawRect(Offset.zero & z, down(Offset.zero & z, latte, tone(latte, -.08)));
-    c.translate(z.width / 2, z.height / 2);
-    c.scale(z.shortestSide / s.size * (s.cover ? 1 : .98));
-    c.translate(-s.at.dx, -s.at.dy);
-    paintSlot(c, s, style);
-  }
-
-  @override
-  bool shouldRepaint(_SlotPaint o) => o.area != area || o.slot != slot || o.style != style;
+  State<Drift> createState() => _DriftState();
 }
 
-/// The living scene. The furniture is painted once into a picture; only the cat and visitors move.
-class Scene extends StatefulWidget {
-  const Scene(this.area, this.styles, {super.key, required this.placed});
-  final int area;
-  final List<int> styles;
-
-  /// Counts up when a job has been done, to celebrate it.
-  final (int count, int area, int slot) placed;
-  @override
-  State<Scene> createState() => _SceneState();
-}
-
-class _SceneState extends State<Scene> with TickerProviderStateMixin {
-  late final _life = AnimationController.unbounded(vsync: this), _place = AnimationController(vsync: this, duration: const Duration(milliseconds: 620), value: 1);
-  Size _size = Size.zero;
-  double _ratio = 1;
-  List<ui.Image> _layers = [];
-  int? _moving;
-  List<int> _old = [];
-  bool _party = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _place.addStatusListener((s) {
-      if (s == AnimationStatus.completed) setState(() => _bake(null));
-    });
-  }
-
+class _DriftState extends State<Drift> with SingleTickerProviderStateMixin {
+  late final _t = AnimationController(vsync: this, duration: const Duration(seconds: 60));
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final size = MediaQuery.sizeOf(context), ratio = min(3.0, MediaQuery.devicePixelRatioOf(context));
-    if (size != _size || ratio != _ratio) {
-      _size = size;
-      _ratio = ratio;
-      _bake(null);
-    }
-    _run();
-  }
-
-  void _run() {
-    final still = calmOf(context);
-    if (still) _life.stop();
-    if (!still && !_life.isAnimating) _life.repeat(min: 0, max: 3600, period: const Duration(hours: 1));
-  }
-
-  @override
-  void didUpdateWidget(Scene old) {
-    super.didUpdateWidget(old);
-    _run();
-    final (count, area, slot) = widget.placed;
-    if (count != old.placed.$1 && area == widget.area && !calmOf(context)) return _show(slot, [...widget.styles]..[slot] = undone, true);
-    if (listEquals(old.styles, widget.styles)) return;
-    final n = [for (var i = 0; i < slotsPerArea; i++) if (old.styles[i] != widget.styles[i]) i];
-    if (n.length == 1 && !calmOf(context)) return _show(n.single, old.styles, false);
-    _place.value = 1;
-    _bake(null);
-  }
-
-  /// A quick look at a style, or the full celebration once the job is done.
-  void _show(int slot, List<int> before, bool party) {
-    _old = before;
-    _party = party;
-    _bake(slot);
-    _place.duration = Duration(milliseconds: party ? 700 : 260);
-    _place.forward(from: 0);
-  }
-
-  ui.Image _paint(void Function(Canvas) f) {
-    final r = ui.PictureRecorder(), c = Canvas(r)..scale(_ratio);
-    fitScene(c, _size);
-    f(c);
-    final p = r.endRecording(), img = p.toImageSync((_size.width * _ratio).ceil(), (_size.height * _ratio).ceil());
-    p.dispose();
-    return img;
-  }
-
-  /// One finished picture, or two with a gap between them for the piece that is moving.
-  void _bake(int? moving) {
-    for (final l in _layers) {
-      l.dispose();
-    }
-    final a = widget.area, s = widget.styles;
-    _moving = moving;
-    if (moving == null) {
-      _layers = [_paint((c) => paintArea(c, a, s))];
-    } else if (areas[a].slots[moving].cover) {
-      _layers = [_paint((c) => paintArea(c, a, _old)), _paint((c) => paintArea(c, a, s))];
-    } else {
-      _layers = [_paint((c) => paintArea(c, a, s, end: moving)), _paint((c) => paintArea(c, a, s, first: moving + 1))];
-    }
+    calmOf(context) ? _t.stop() : _t.repeat();
   }
 
   @override
   void dispose() {
-    _life.dispose();
-    _place.dispose();
-    for (final l in _layers) {
-      l.dispose();
-    }
+    _t.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final done = widget.styles.where((s) => s != undone).length;
-    return Semantics(image: true, label: '${areas[widget.area].name}, $done of $slotsPerArea jobs done', child: RepaintBoundary(child: CustomPaint(size: _size, painter: _ScenePaint(this, done))));
-  }
+  Widget build(BuildContext context) => IgnorePointer(child: RepaintBoundary(child: CustomPaint(size: Size.infinite, painter: _DriftPaint(_t, widget.night))));
 }
 
-class _ScenePaint extends CustomPainter {
-  _ScenePaint(this.s, this.done) : super(repaint: Listenable.merge([s._life, s._place]));
-  final _SceneState s;
-  final int done;
-
+class _DriftPaint extends CustomPainter {
+  _DriftPaint(this.t, this.night) : super(repaint: t);
+  final Animation<double> t;
+  final bool night;
+  static const _petals = [Color(0xE6FFFFFF), Color(0xE6F9B8CC), Color(0xE6FFD36A)];
   @override
   void paint(Canvas c, Size z) {
-    final t = s._place.value, layers = s._layers, moving = s._moving;
-    void layer(int n) => c.drawImageRect(layers[n], Rect.fromLTWH(0, 0, layers[n].width.toDouble(), layers[n].height.toDouble()), Offset.zero & z, Paint()..filterQuality = FilterQuality.low);
-    c.save();
-    c.clipRect(Offset.zero & z);
-    layer(0);
-    if (moving != null) {
-      final slot = areas[s.widget.area].slots[moving];
-      if (slot.cover) {
-        c.save();
-        c.clipRect(Rect.fromLTWH(0, 0, z.width * easeOut.transform(t), z.height));
-        layer(1);
-        c.restore();
+    final r = Random(3);
+    for (var n = 0; n < 16; n++) {
+      final x = r.nextDouble(), y = r.nextDouble(), turns = 1 + n % 4, a = 2 * pi * (t.value * turns * 2 + x);
+      if (night) {
+        final o = Offset((x + .05 * sin(a)) * z.width, (.35 + y * .5 + .03 * cos(a * 2)) * z.height), glow = .5 + .5 * sin(a * 3 + n);
+        c.drawCircle(o, 7, Paint()..color = const Color(0xFFFFE07A).withValues(alpha: .22 * glow));
+        c.drawCircle(o, 2.2, Paint()..color = const Color(0xFFFFF3B8).withValues(alpha: glow));
       } else {
+        final p = (y + t.value * turns) % 1.0;
         c.save();
-        fitScene(c, z);
-        final p = spring.transform(t), foot = slot.at.dy + slot.size * .3;
-        c.translate(slot.at.dx, foot);
-        c.scale(.8 + .2 * p, .68 + .32 * p);
-        c.translate(-slot.at.dx, -foot);
-        paintSlot(c, slot, s.widget.styles[moving]);
+        c.translate((x + .06 * sin(a) + p * .12) * z.width, (p * 1.1 - .05) * z.height);
+        c.rotate(a);
+        c.scale(1, .35 + .65 * cos(a * 2).abs());
+        c.drawOval(const Rect.fromLTWH(-4.5, -3, 9, 6), Paint()..color = _petals[n % 3]);
         c.restore();
-        layer(1);
       }
     }
-    fitScene(c, z);
-    paintLife(c, s.widget.area, done, s._life.value % 3600, happy: s._party && t < 1);
-    if (moving != null && s._party && t < 1) {
-      final slot = areas[s.widget.area].slots[moving];
-      for (var n = 0; n < 14; n++) {
-        final o = slot.at + polar(n * .449, (slot.cover ? 46 : slot.size * .5) * easeOut.transform(t));
-        n % 3 == 0 ? drawStar(c, o, 3.4 * (1 - t)) : c.drawCircle(o, 3.6 * (1 - t), fill(Colors.white.withValues(alpha: .8 * (1 - t))));
-      }
-    }
-    c.restore();
   }
 
   @override
-  bool shouldRepaint(_ScenePaint o) => true;
+  bool shouldRepaint(_DriftPaint o) => o.night != night;
 }

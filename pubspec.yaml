@@ -21,11 +21,14 @@ flutter:
   uses-material-design: true
   assets:
     - assets/audio/
+    - assets/pieces/
+    - assets/people/
+    - assets/garden/
     - assets/fonts/OFL.txt
   fonts:
-    - family: Literata
+    - family: Oswald
       fonts:
-        - asset: assets/fonts/Literata-600SemiBold.ttf
+        - asset: assets/fonts/Oswald-SemiBold.ttf
           weight: 600
     - family: Figtree
       fonts:

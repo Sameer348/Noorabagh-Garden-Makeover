@@ -440,7 +440,7 @@ def fountain(v):
         lathe(pts, m, n=48, ribs=12, depth=.06)
         disc(0, 0, .22, 1.0, water(w), .06)
     lathe([(.16, .3), (.1, .5), (.13, .7), (.1, .84), (.56, 1.0), (.6, 1.07), (.5, 1.04)], m, n=40)
-    disc(0, 0, 1.0, .5, water(w), .04)
+    disc(0, 0, 1.02, .49, water(w), .035)
     lathe([(.08, 1.0), (.05, 1.25), (.24, 1.38), (.22, 1.4)], m)
     water_jet(0, 0, 1.38, .45, .34)
     water_jet(0, 0, .98, .22, .95)
@@ -1221,10 +1221,10 @@ if __name__ == '__main__':
                 elif n == 6:
                     # Moti at rest and with his fan up; Laleh with her map and waving.
                     if v < 2:
-                        with at(.62, -1.15, .06, -.5 if v == 0 else -.12, .95):
+                        with at(.6, -3.0, .06, -.5 if v == 0 else -.12, .95):
                             bird(fan=v == 1)
                     else:
-                        with at(-.62, -1.35, .06, .22):
+                        with at(-.6, -3.2, .06, .22):
                             people.laleh_whole(v == 3)
                 else:
                     ruin(n) if v == 3 else PIECES[A][n - 1](v)
