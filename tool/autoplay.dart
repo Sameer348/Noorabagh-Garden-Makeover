@@ -92,7 +92,7 @@ Future<void> main() async {
   for (var n = 0; n < 2; n++) {
     await tap(RegExp(r'^Level \d'));
     await play();
-    await tap('Back to the cafe');
+    await tap('Back to the garden');
     await tap('To do');
     await tap(RegExp(', costs 1 stars'));
     await tap(RegExp('^Do it for'));
@@ -116,7 +116,7 @@ Future<void> story() async {
 Future<void> play() async {
   await tap(RegExp(r'^Play$'));
   final s = (find((w) => w is Play)! as StatefulElement).state as PlayState;
-  bool over() => find((w) => w is Press && w.label == 'Back to the cafe') != null;
+  bool over() => find((w) => w is Press && w.label == 'Back to the garden') != null;
   while (!over()) {
     if (s.busy) {
       await wait(60);
