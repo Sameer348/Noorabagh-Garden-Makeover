@@ -1,0 +1,40 @@
+# Renders the game's own 3D art with Blender. Run by hand: gh workflow run art.yml -f what=pieces
+name: art
+on:
+  workflow_dispatch:
+    inputs:
+      what: {description: 'pieces, people, or garden numbers such as 0 1 2', default: 'pieces'}
+      samples: {default: '48'}
+      scale: {default: '100'}
+      only: {description: 'only these names, comma separated', default: ''}
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {list: '${{ steps.p.outputs.list }}'}
+    steps:
+      - id: p
+        env: {WHAT: '${{ inputs.what }}'}
+        run: echo "list=$(python3 -c 'import json,os; print(json.dumps(os.environ["WHAT"].split()))')" >> $GITHUB_OUTPUT
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, matrix: {part: '${{ fromJson(needs.plan.outputs.list) }}'}}
+    env: {PART: '${{ matrix.part }}', SAMPLES: '${{ inputs.samples }}', SCALE: '${{ inputs.scale }}', ONLY: '${{ inputs.only }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with: {path: ~/blender, key: blender-4.5.3}
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: mkdir -p ~/blender && curl -sSfL https://download.blender.org/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz | tar xJ -C ~/blender --strip-components=1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 > /dev/null && pip install -q pillow
+      - name: Render
+        run: |
+          case "$PART" in [0-9]*) f=garden ;; *) f=$PART ;; esac
+          ~/blender/blender -b --python-exit-code 1 -P render/$f.py > log.txt 2>&1 || { tail -40 log.txt; exit 1; }
+          grep -v '^Fra:' log.txt | tail -5
+      - run: python3 render/pack.py "$PART"
+      - uses: actions/upload-artifact@v4
+        with: {name: 'art-${{ matrix.part }}', path: out/pack, compression-level: 0}

@@ -1,0 +1,35 @@
+name: noorabagh
+description: "Noorabagh: Garden Makeover. A free offline match-3 and garden restoration game."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.6
+  audioplayers: ^6.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Literata
+      fonts:
+        - asset: assets/fonts/Literata-600SemiBold.ttf
+          weight: 600
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-500Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Figtree-700Bold.ttf
+          weight: 700
