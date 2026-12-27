@@ -37,7 +37,7 @@ Future<T?> card<T>(BuildContext c, WidgetBuilder build, {bool dismissible = fals
   context: c, barrierDismissible: dismissible, barrierLabel: 'Close', barrierColor: const Color(0xA616323D), transitionDuration: const Duration(milliseconds: 260),
   transitionBuilder: (c, a, _, child) => FadeTransition(opacity: a, child: ScaleTransition(scale: Tween(begin: .93, end: 1.0).animate(CurvedAnimation(parent: a, curve: easeOut)), child: child)),
   pageBuilder: (c, _, _) => PopScope(canPop: dismissible, child: SafeArea(minimum: const EdgeInsets.all(20), child: Center(child: Material(type: MaterialType.transparency, child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 400), child: Panel(crest: true, child: SingleChildScrollView(child: Builder(builder: build)))))))));
+    constraints: const BoxConstraints(maxWidth: 400), child: Panel(crest: true, child: SingleChildScrollView(child: SizedBox(width: 300, child: Builder(builder: build))))))))));
 
 /// Parchment held in a turquoise tile frame, with a star at the top when it is a [crest]ed card.
 class Panel extends StatelessWidget {

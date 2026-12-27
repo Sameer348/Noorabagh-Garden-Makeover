@@ -509,7 +509,7 @@ class PlayState extends State<Play> with SingleTickerProviderStateMixin {
             behavior: HitTestBehavior.opaque,
             onPointerDown: (e) => _press(e.localPosition, s), onPointerMove: (e) => _drag(e.localPosition, s), onPointerUp: (_) => _lift(), onPointerCancel: (_) => _down = null,
             child: RepaintBoundary(child: CustomPaint(size: Size(side, s * rows), painter: BoardPaint(view)))))),
-          SizedBox(height: 104, child: Center(child: SizedBox(width: min(side, 460), child: _helpers()))),
+          SizedBox(height: 104, child: Center(child: SizedBox(width: min(z.maxWidth - 18, min(460.0, max(side, 300.0))), child: _helpers()))),
         ]);
       })))),
     ])));
@@ -535,7 +535,7 @@ class PlayState extends State<Play> with SingleTickerProviderStateMixin {
   }
 
   Widget _helpers() => ListenableBuilder(listenable: _store, builder: (_, _) => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-    _tool(Icons.hardware_rounded, 'Trowel', _store.trowels, trowelCost, view.aiming, () {
+    _tool('trowel', 'Trowel', _store.trowels, trowelCost, view.aiming, () {
       if (busy) return;
       _wake();
       view.held = null;
@@ -551,15 +551,15 @@ class PlayState extends State<Play> with SingleTickerProviderStateMixin {
           Positioned(top: 10, child: ClipOval(child: Portrait(Who.moti, size: 74, happy: meter >= motiFull))),
           if (meter >= motiFull) Positioned(bottom: 0, child: Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 1), decoration: BoxDecoration(color: ruby, borderRadius: BorderRadius.circular(11), border: Border.all(color: paper, width: 1.6)), child: Text('Tap me!', style: head(14, Colors.white)))),
         ]))),
-    _tool(Icons.air_rounded, 'Breeze', _store.breezes, breezeCost, false, _breeze),
+    _tool('fan', 'Breeze', _store.breezes, breezeCost, false, _breeze),
   ]));
 
-  Widget _tool(IconData icon, String name, int left, int cost, bool on, VoidCallback tap) {
+  Widget _tool(String pic, String name, int left, int cost, bool on, VoidCallback tap) {
     final can = left > 0 || _store.coins >= cost;
     return Press(label: left > 0 ? '$name, $left left' : '$name, costs $cost coins', selected: on, onTap: can ? tap : null, child: Opacity(opacity: can ? 1 : .55, child: SizedBox(width: 74, height: 86, child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
       Positioned(top: 4, child: Container(
         width: 62, height: 62, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: on ? const [Color(0xFFFFD36A), saffron] : const [paper, sand]), borderRadius: BorderRadius.circular(20), border: Border.all(color: gilt, width: 2), boxShadow: const [BoxShadow(color: Color(0x5516323D), blurRadius: 8, offset: Offset(0, 4))]),
-        child: Icon(icon, size: 33, color: ink))),
+        alignment: Alignment.center, child: Pic(pic, size: 50))),
       Positioned(bottom: 4, child: Container(
         height: 25, constraints: const BoxConstraints(minWidth: 32), padding: const EdgeInsets.symmetric(horizontal: 7), alignment: Alignment.center,
         decoration: BoxDecoration(color: lagoon, borderRadius: BorderRadius.circular(13), border: Border.all(color: paper, width: 2)),
@@ -611,6 +611,9 @@ class BoardPaint extends CustomPainter {
       if (!on(i)) continue;
       rim.addRRect(RRect.fromRectAndRadius(cell(i).inflate(s * .12), Radius.circular(s * .3)));
       floor.addRect(cell(i).inflate(.4));
+      // Fill the notches between neighbours, so the rim runs straight.
+      if (i % cols < cols - 1 && on(i + 1)) rim.addRect(Rect.fromCenter(center: cell(i).centerRight, width: s * .8, height: s * 1.24));
+      if (i + cols < cells && on(i + cols)) rim.addRect(Rect.fromCenter(center: cell(i).bottomCenter, width: s * 1.24, height: s * .8));
     }
     c.drawPath(rim.shift(Offset(0, s * .1)), fill(const Color(0x6616323D)));
     c.drawPath(rim, fill(const Color(0xFF0E6F6C)));

@@ -208,8 +208,27 @@ def coin():
         slab(star(8, .5, .3), .04, .08, mat('FFE08A', rough=.25, coat=1, bump=0, vary=.05), .03)
 
 
+def trowel():
+    with at(0, 0, 0, roll=-.6):
+        with at(tilt=pi / 2):
+            slab([(0, -1.12), (.2, -.92), (.36, -.55), (.38, -.2), (.26, .02), (-.26, .02), (-.38, -.2), (-.36, -.55), (-.2, -.92)], -.05, .1, mat('C9D6DE', rough=.25, metal=.55, bump=.03, coat=.4), .04)
+        tube([(0, 0, -.05), (0, -.12, .14), (0, 0, .34)], .07, metal())
+        lathe([(.0, .3), (.13, .3), (.15, .36), (.12, .42), (.17, .62), (.16, .84), (.19, .98), (.12, 1.08), (0, 1.1)], mat('D2413A', rough=.3, coat=1, bump=.05), n=32)
+        ring(0, 0, .4, .14, .035, metal(), 0)
+
+
+def fan():
+    with at(0, 0, 0, roll=-.4):
+        with at(0, 0, .3, tilt=pi / 2):
+            disc(0, 0, -.03, .68, cloth('F6D27A', 'E8B44A'), .06)
+            for r, c in ((.68, 'D2413A'), (.44, '1F8F9C')):
+                ring(0, 0, .02, r, .06, cloth(c))
+            slab(star(8, .3, .17), .02, .06, cloth('D2413A'), .01)
+        tube([(0, .02, .95), (0, .06, -1.05)], .06, mat('8A5230', rough=.4, coat=.5), .075, 14)
+
+
 ALL = {'t0': pomegranate, 't1': lemon, 't2': fig, 't3': mint, 't4': tile, 't5': jasmine, 'jet': jet, 'lantern': lantern, 'mosaic': mosaic, 'kite': kite,
-       'jar1': jar, 'jar2': lambda: jar(True), 'vine': vine, 'koi': koi, 'bulb': bulb, 'lotus': lotus, 'spring': spring, 'star': token, 'coin': coin}
+       'jar1': jar, 'jar2': lambda: jar(True), 'vine': vine, 'koi': koi, 'bulb': bulb, 'lotus': lotus, 'spring': spring, 'star': token, 'coin': coin, 'trowel': trowel, 'fan': fan}
 
 if __name__ == '__main__':
     s = reset()
