@@ -34,8 +34,10 @@ def mouth(happy, z, c='A83A3A', y=-.84, w=.2):
 
 
 def head(s, happy, cheeks):
-    ball(0, 0, 0, .86, s, .95, .96, 1.04, 40)
-    ball(0, -.12, -.42, .56, s, 1.02, 1.0, .85, 32)
+    def face(v):
+        t = max(0, min(1, (.15 - v.z) / .8))
+        return Vector((v.x * (1 - .06 * t), v.y * (1 + (.2 if v.y < 0 else 0) * t), v.z * (1 + .08 * t)))
+    ball(0, 0, 0, .86, s, .97, .96, 1.04, 48, shape=face)
     for x in (-1, 1):
         ball(x * .82, .06, -.1, .16, s, .5, .8, 1.15)
         ball(x * .48, -.66, -.29, .15, mat(cheeks, rough=.6, soft=.2, bump=0), 1.1, .42, .75)
@@ -52,11 +54,12 @@ def laleh(happy):
     mouth(happy, -.42, 'B8404A')
     # Dark hair parted in the middle and gathered in one long plait.
     h = mat('2E1B1C', rough=.42, bump=.35, scale=22, coat=.3, other='4A2A26')
-    ball(0, .16, .2, .92, h, 1.02, .96, .98, 40)
+    ball(0, .2, .16, .93, h, 1.02, .98, 1.0, 40)
     for x in (-1, 1):
-        for i in range(8):
-            a = i / 7
-            tube([(x * .03, -.62 + a * .42, .72 + a * .26), (x * (.42 + a * .2), -.64 + a * .5, .66 + a * .16), (x * (.8 + a * .06), -.36 + a * .4, .2 + a * .1), (x * .88, -.05 + a * .3, -.32)], .12, h, .07)
+        for i in range(9):
+            a = i / 8
+            b = [Vector((x * .02, -.66 + a * .5, .74 + a * .27)), Vector((x * (.6 + a * .1), -.78 + a * .6, .8 + a * .12)), Vector((x * (.98 + a * .02), -.42 + a * .55, .24 + a * .06)), Vector((x * .86, -.02 + a * .3, -.4))]
+            tube([((1 - t) ** 3) * b[0] + 3 * t * (1 - t) ** 2 * b[1] + 3 * t * t * (1 - t) * b[2] + t ** 3 * b[3] for j in range(15) for t in [j / 14]], .1, h, .06, 14)
     for i in range(9):
         t = i / 8
         ball(.72 + .12 * sin(t * 2), -.18 - .22 * sin(t * 2.6), -.42 - t * 1.15, .19 - .06 * t, h, 1, .9, .85, 14)
@@ -103,13 +106,13 @@ def karim(happy):
     for x in (-.31, .31):
         eye(x, .05, '3E4A3A', happy, k=.92)
         brow(x, .35, 'F2EEE6', -.03, .2, .06)
-    hair = mat('F4F0E8', rough=.85, bump=.5, scale=16, other='D9D2C6')
+    hair = mat('F6F2EA', rough=.8, bump=.2, scale=9, other='E2DCD0')
     # Beard and moustache in soft locks.
     r = random.Random(3)
-    for i in range(60):
+    for i in range(110):
         a, q = r.uniform(pi * 1.08, pi * 1.92), r.uniform(0, 1)
         x, y = cos(a) * .74, sin(a) * .74 - .06
-        tube([(x, y, -.32 - q * .3), (x * 1.02, y * 1.08, -.62 - q * .35), (x * .72, y * .98, -1.0 - q * .4 * (1 - abs(x)))], .13, hair, .03)
+        tube([(x, y, -.32 - q * .3), (x * 1.02, y * 1.08, -.62 - q * .35), (x * .72, y * .98, -1.0 - q * .4 * (1 - abs(x)))], .1, hair, .02, 10)
     for x in (-1, 1):
         tube([(0, -.96, -.29), (x * .2, -.98, -.33), (x * .4, -.86, -.45), (x * .5, -.8, -.4)], .085, hair, .03)
         for i in range(4):
@@ -137,9 +140,10 @@ def karim(happy):
 
 
 def moti(happy):
+    STACK.append(Matrix.Translation((0, 0, -.12)) @ Matrix.Scale(.76, 4))
     b = mat('1C62CC', rough=.28, coat=.5, other='1596B8', scale=2.4, bump=.12)
     ball(0, 0, -.02, .5, b, .96, 1, 1.02, 36)
-    tube([(0, .06, -.3), (0, .16, -.8), (0, .1, -1.3), (0, .05, -1.8)], .34, b, .72, 28)
+    lathe([(.3, .1), (.36, -.25), (.38, -.6), (.42, -.95), (.55, -1.35), (.8, -1.8)], b, 0, .08, 0, 40, soft=True)
     ball(0, .1, -2.15, 1.0, b, 1.05, .9, .95, 32)
     white = mat('F8FBFF', rough=.5, bump=0)
     for x in (-1, 1):
@@ -169,6 +173,7 @@ def moti(happy):
     ring(0, .1, -1.32, .57, .07, metal(), .12)
     with at(0, -.5, -1.42):
         ball(0, 0, 0, .1, glaze('E2483D'), n=14)
+    STACK.pop()
 
 
 if __name__ == '__main__':

@@ -201,12 +201,14 @@ def lathe(profile, m, x=0, y=0, z=0, n=32, ribs=0, depth=0, soft=False):
 def cyl(x, y, z, r, h, m, r2=None, n=28): return lathe([(r, 0), (r if r2 is None else r2, h)], m, x, y, z, n)
 
 
-def ball(x, y, z, r, m, sx=1, sy=1, sz=1, n=24, rough=0):
+def ball(x, y, z, r, m, sx=1, sy=1, sz=1, n=24, rough=0, shape=None):
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=n * 2 if n < 20 else n + 8, v_segments=n, radius=r)
     for v in bm.verts:
         k = 1 + rough * noise.noise(v.co / r * 1.7 + Vector((x * 3, y * 3, z)))
         v.co = Vector((v.co.x * sx * k + x, v.co.y * sy * k + y, v.co.z * sz * k + z))
+        if shape:
+            v.co = shape(v.co)
     return put(bm, m)
 
 
@@ -223,10 +225,11 @@ def tube(pts, r, m, r2=None, n=8):
     """A rope, stem or limb through points, tapering to r2."""
     pts = [Vector(p) for p in pts]
     bm = bmesh.new()
-    rings = []
+    rings, q = [], None
     for i, p in enumerate(pts):
         d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-        q = d.to_track_quat('Z', 'Y')
+        # Each ring turns only as far as the line does, so a tube never twists.
+        q = d.to_track_quat('Z', 'Y') if q is None else (q @ Vector((0, 0, 1))).rotation_difference(d) @ q
         k = r + ((r2 if r2 is not None else r) - r) * i / (len(pts) - 1)
         rings.append([bm.verts.new(p + q @ Vector((cos(a) * k, sin(a) * k, 0))) for j in range(n) for a in [2 * pi * j / n]])
     for a, b in zip(rings, rings[1:]):
